@@ -2,18 +2,18 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>NOC Admin Panel — Nelbog of Champions</title>
-<meta name="theme-color" content="#0a0a0a" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>NOC · MONITOR</title>
+<meta name="theme-color" content="#efe9dd" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#efe9dd;--bg-dark:#0a0a0a;--black:#0a0a0a;--ink:#1a1a1a;--white:#ffffff;
+  --bg:#efe9dd;--bg-2:#e6dfd0;--black:#0a0a0a;--ink:#1a1a1a;--white:#ffffff;
   --yellow:#ffd93d;--yellow-deep:#f5c518;--blue:#2d4fff;--blue-soft:#d9e0ff;
   --red:#ff3b30;--red-soft:#ffdad6;--green:#00b84a;--green-soft:#c9f0d5;
-  --orange:#ff7a00;--purple:#8b3dff;--gray:#c9c2b3;--gray-2:#a39c8c;
+  --orange:#ff7a00;--gray:#c9c2b3;--gray-2:#a39c8c;
   --border:3px solid var(--black);--border-thick:4px solid var(--black);
   --shadow:6px 6px 0 var(--black);--shadow-sm:4px 4px 0 var(--black);--shadow-lg:10px 10px 0 var(--black);
   --font-display:"Archivo Black","Impact",sans-serif;
@@ -22,189 +22,194 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0;}
 html,body{height:100%;}
-body{font-family:var(--font);background:var(--bg-dark);color:var(--black);min-height:100dvh;overflow-x:hidden;font-weight:500;-webkit-font-smoothing:antialiased;}
-#bg-pattern{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.08) 1.2px, transparent 1.2px);background-size:26px 26px;}
+body{font-family:var(--font);background:var(--bg);color:var(--black);min-height:100dvh;overflow-x:hidden;font-weight:500;-webkit-font-smoothing:antialiased;}
+#bg-pattern{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(var(--black) 1.2px,transparent 1.2px);background-size:26px 26px;opacity:.09;}
 #app{position:relative;z-index:2;min-height:100dvh;display:flex;flex-direction:column;}
-.container{width:min(1280px,100% - 32px);margin-inline:auto;}
+.view{display:none;flex:1;flex-direction:column;min-height:100dvh;}
+.view.active{display:flex;animation:viewIn .3s ease both;}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+.container{width:min(1180px,100% - 32px);margin-inline:auto;}
 h1,h2,h3,h4{font-weight:800;letter-spacing:-.02em;line-height:1.1;}
-.display{font-family:var(--font-display);letter-spacing:-.01em;line-height:1;}
 .eyebrow{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;font-weight:700;}
 .brutal{background:var(--white);border:var(--border-thick);box-shadow:var(--shadow);border-radius:0;}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:12px 22px;border:var(--border);border-radius:0;background:var(--yellow);color:var(--black);font-family:var(--font);font-weight:700;font-size:.85rem;cursor:pointer;user-select:none;text-decoration:none;box-shadow:var(--shadow-sm);transition:transform .1s ease,box-shadow .1s ease;text-transform:uppercase;letter-spacing:.04em;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;padding:14px 26px;border:var(--border);border-radius:0;background:var(--yellow);color:var(--black);font-family:var(--font);font-weight:700;font-size:.9rem;cursor:pointer;user-select:none;text-decoration:none;box-shadow:var(--shadow-sm);transition:transform .1s ease,box-shadow .1s ease;text-transform:uppercase;letter-spacing:.04em;}
 .btn:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:var(--shadow);}
 .btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:2px 2px 0 var(--black);}
-.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:var(--shadow-sm);}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
 .btn.block{width:100%;}
-.btn.lg{padding:16px 30px;font-size:.95rem;}
-.btn.sm{padding:8px 14px;font-size:.72rem;}
-.btn.xs{padding:6px 10px;font-size:.68rem;}
+.btn.lg{padding:18px 34px;font-size:.98rem;}
+.btn.sm{padding:10px 16px;font-size:.76rem;}
 .btn.blue{background:var(--blue);color:var(--white);}
 .btn.red{background:var(--red);color:var(--white);}
 .btn.white{background:var(--white);}
 .btn.black{background:var(--black);color:var(--white);}
 .btn.green{background:var(--green);color:var(--white);}
-.btn.orange{background:var(--orange);color:var(--white);}
-.btn svg{flex-shrink:0;}
-.field{margin-bottom:16px;}
-.field label{display:block;font-family:var(--font-mono);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;margin-bottom:6px;color:var(--black);}
-.input{width:100%;padding:12px 14px;border:var(--border);border-radius:0;background:var(--white);color:var(--black);font-family:var(--font);font-size:.92rem;font-weight:500;outline:none;}
-.input:focus{box-shadow:0 0 0 3px var(--yellow);}
-.textarea{width:100%;padding:12px 14px;border:var(--border);border-radius:0;background:var(--white);color:var(--black);font-family:var(--font-mono);font-size:.82rem;font-weight:500;outline:none;resize:vertical;min-height:120px;}
-.textarea:focus{box-shadow:0 0 0 3px var(--yellow);}
 
-/* ===== LOGIN ===== */
-#login-view{position:fixed;inset:0;z-index:100;background:var(--bg-dark);display:flex;align-items:center;justify-content:center;padding:20px;}
-#login-view.hidden{display:none;}
-.login-card{width:min(440px,100%);padding:36px 28px;border:var(--border-thick);background:var(--white);box-shadow:var(--shadow-lg);position:relative;}
-.login-card::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:repeating-linear-gradient(90deg,var(--yellow) 0 20px,var(--black) 20px 40px);}
-.login-card .eyebrow{margin-bottom:8px;}
-.login-card h1{font-family:var(--font-display);font-size:1.6rem;margin-bottom:6px;}
-.login-card p{font-size:.82rem;color:var(--ink);margin-bottom:22px;line-height:1.5;}
+/* ===== FLASHSCREEN ===== */
+#flashscreen{position:fixed;inset:0;z-index:100;display:none;background:var(--yellow);overflow:hidden;}
+#flashscreen.active{display:block;}
+.fs-grid-bg{position:absolute;inset:0;background-image:linear-gradient(var(--black) 2px,transparent 2px),linear-gradient(90deg,var(--black) 2px,transparent 2px);background-size:56px 56px;opacity:.06;}
+.fs-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;}
+.fs-final{position:relative;z-index:2;width:min(80vw,560px);height:min(80vw,560px);display:flex;align-items:center;justify-content:center;opacity:0;animation:finalReveal .9s cubic-bezier(.2,.8,.2,1) .3s forwards;}
+@keyframes finalReveal{from{opacity:0;transform:scale(.6);}to{opacity:1;transform:scale(1);}}
+.fs-final-logo{width:100%;height:100%;object-fit:contain;filter:drop-shadow(14px 14px 0 rgba(10,10,10,.4));animation:finalFloat 3s ease-in-out infinite alternate;position:relative;z-index:2;}
+@keyframes finalFloat{from{transform:translate3d(0,-6px,0);}to{transform:translate3d(0,6px,0);}}
+.fs-final-bg{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;}
+.fs-final-bg .ring{position:absolute;left:50%;top:50%;width:min(90vw,700px);height:min(90vw,700px);border:4px solid var(--black);border-radius:50%;transform:translate3d(-50%,-50%,0);animation:ringPulse 2.4s ease-out infinite;}
+.fs-final-bg .ring:nth-child(2){animation-delay:.6s;}
+.fs-final-bg .ring:nth-child(3){animation-delay:1.2s;}
+@keyframes ringPulse{0%{opacity:0;transform:translate3d(-50%,-50%,0) scale(.3);border-color:var(--blue);}40%{opacity:.5;}100%{opacity:0;transform:translate3d(-50%,-50%,0) scale(1.4);border-color:var(--red);}}
+.fs-final-bg .shape{position:absolute;border:var(--border);}
+.fs-final-bg .shape.s1{width:80px;height:80px;left:8%;top:12%;background:var(--blue);animation:shapeFloat 4s ease-in-out infinite alternate;}
+.fs-final-bg .shape.s2{width:60px;height:60px;right:10%;top:18%;background:var(--red);border-radius:50%;animation:shapeFloat 5s ease-in-out infinite alternate-reverse;}
+.fs-final-bg .shape.s3{width:100px;height:100px;left:12%;bottom:18%;background:var(--green);animation:shapeFloat 4.5s ease-in-out infinite alternate;}
+.fs-final-bg .shape.s4{width:70px;height:70px;right:8%;bottom:22%;background:var(--orange);animation:shapeSpin 6s linear infinite;}
+.fs-final-bg .shape.s5{width:120px;height:40px;left:50%;top:8%;background:var(--white);animation:shapeSlide 3s ease-in-out infinite alternate;}
+@keyframes shapeFloat{from{transform:translate3d(0,-12px,0) rotate(0);}to{transform:translate3d(0,12px,0) rotate(15deg);}}
+@keyframes shapeSpin{from{transform:translate3d(0,0,0) rotate(45deg);}to{transform:translate3d(0,0,0) rotate(405deg);}}
+@keyframes shapeSlide{from{transform:translate3d(-50%,0,0) translateX(-20px);}to{transform:translate3d(-50%,0,0) translateX(20px);}}
+.fs-float-particles{position:absolute;inset:0;pointer-events:none;}
+.fs-float-particle{position:absolute;width:10px;height:10px;background:var(--black);border:2px solid var(--black);animation:floatAround var(--dur,6s) linear infinite;animation-delay:var(--delay,0s);}
+.fs-float-particle.circle{border-radius:50%;}
+.fs-float-particle.blue{background:var(--blue);}
+.fs-float-particle.red{background:var(--red);}
+.fs-float-particle.green{background:var(--green);}
+.fs-float-particle.yellow{background:var(--yellow);}
+.fs-float-particle.orange{background:var(--orange);}
+.fs-float-particle.white{background:var(--white);}
+@keyframes floatAround{0%{opacity:0;transform:translate3d(0,0,0);}15%{opacity:1;}85%{opacity:1;}100%{opacity:0;transform:translate3d(var(--tx,0),var(--ty,-100px),0);}}
 
-/* ===== ADMIN SHELL ===== */
-.admin-header{background:var(--black);color:var(--white);padding:14px 0;border-bottom:4px solid var(--yellow);position:sticky;top:0;z-index:50;}
-.admin-header .container{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
-.admin-header .brand{display:flex;align-items:center;gap:12px;}
-.admin-header .brand-logo{width:44px;height:44px;background:var(--yellow);border:2px solid var(--white);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;}
-.admin-header .brand-logo img{width:100%;height:100%;object-fit:contain;}
-.admin-header .brand-text h1{font-family:var(--font-display);font-size:1rem;letter-spacing:.02em;}
-.admin-header .brand-text p{font-family:var(--font-mono);font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--yellow);margin-top:2px;}
-.admin-header .header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
-.admin-header .status-pill{display:flex;align-items:center;gap:6px;padding:6px 12px;border:2px solid var(--white);background:rgba(255,255,255,.1);font-family:var(--font-mono);font-size:.62rem;font-weight:700;letter-spacing:.1em;color:var(--white);}
-.admin-header .status-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite;}
-@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
-.admin-main{padding:24px 0 40px;}
+/* ===== HEADER ===== */
+.brand-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border:var(--border-thick);background:var(--white);box-shadow:var(--shadow);margin:16px 0 18px;position:relative;overflow:hidden;}
+.brand-bar::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:repeating-linear-gradient(90deg,var(--yellow) 0 20px,var(--black) 20px 40px);}
+.brand-bar::after{content:"";position:absolute;bottom:0;left:0;right:0;height:5px;background:repeating-linear-gradient(90deg,var(--black) 0 20px,var(--yellow) 20px 40px);}
+.brand-bar .left{display:flex;align-items:center;gap:12px;}
+.brand-bar .logo{width:64px;height:64px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.brand-bar .logo img{width:130%;height:130%;object-fit:contain;filter:drop-shadow(3px 3px 0 rgba(10,10,10,.3));}
+.brand-bar .title h1{font-family:var(--font-display);font-size:clamp(1.1rem,2.2vw,1.6rem);}
+.brand-bar .title p{font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;margin-top:2px;}
+.brand-bar .right{display:flex;align-items:center;gap:8px;}
+.pill-status{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:var(--border);background:var(--green-soft);font-family:var(--font-mono);font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;}
+.pill-status .dot{width:9px;height:9px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite;}
+.pill-status.off{background:var(--red-soft);}
+.pill-status.off .dot{background:var(--red);}
+.pill-status .count{background:var(--black);color:var(--yellow);padding:2px 8px;font-size:.68rem;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.4;}}
 
-/* ===== STAT CARDS ===== */
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:24px;}
-.stat-card{padding:20px 22px;border:var(--border-thick);background:var(--white);box-shadow:var(--shadow-sm);position:relative;overflow:hidden;}
-.stat-card::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:var(--black);}
-.stat-card.yellow::before{background:var(--yellow);}
-.stat-card.blue::before{background:var(--blue);}
-.stat-card.green::before{background:var(--green);}
-.stat-card.red::before{background:var(--red);}
-.stat-card.purple::before{background:var(--purple);}
-.stat-card .label{font-family:var(--font-mono);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--gray-2);margin-bottom:8px;}
-.stat-card .value{font-family:var(--font-display);font-size:2rem;line-height:1;}
-.stat-card .sub{font-family:var(--font-mono);font-size:.68rem;margin-top:6px;color:var(--gray-2);font-weight:600;}
-.stat-card .icon{position:absolute;top:16px;right:16px;opacity:.15;pointer-events:none;}
+/* ===== MONITOR PAGE ===== */
+#view-monitor{padding:0 0 40px;}
+.monitor-hero{padding:22px 20px;margin-bottom:16px;text-align:center;}
+.monitor-hero .eyebrow{background:var(--black);color:var(--yellow);padding:5px 12px;display:inline-block;margin-bottom:10px;}
+.monitor-hero h1{font-family:var(--font-display);font-size:clamp(1.6rem,4.2vw,2.3rem);margin-bottom:6px;}
+.monitor-hero p{font-size:.9rem;line-height:1.55;max-width:600px;margin:0 auto 18px;color:var(--ink);}
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:700px;margin:0 auto;}
+@media(max-width:640px){.action-row{grid-template-columns:1fr;}}
+.big-btn{display:flex;align-items:center;justify-content:center;gap:10px;padding:18px 20px;border:var(--border-thick);font-family:var(--font-display);font-size:clamp(.9rem,2vw,1.1rem);cursor:pointer;box-shadow:var(--shadow);transition:transform .12s ease,box-shadow .12s ease;text-transform:uppercase;letter-spacing:.04em;text-decoration:none;color:var(--black);}
+.big-btn:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--black);}
+.big-btn:active{transform:translate(2px,2px);box-shadow:3px 3px 0 var(--black);}
+.big-btn.chat{background:var(--yellow);}
+.big-btn.qr{background:var(--blue-soft);}
+.big-btn.qr .icon{width:32px;height:32px;}
 
-/* ===== SECTION ===== */
-.section{margin-bottom:24px;background:var(--white);border:var(--border-thick);box-shadow:var(--shadow);}
-.section-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:var(--black);color:var(--white);flex-wrap:wrap;}
-.section-header .title{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:.72rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;}
-.section-header .title svg{color:var(--yellow);}
-.section-header .title .count{background:var(--yellow);color:var(--black);padding:2px 8px;font-size:.7rem;border:2px solid var(--white);}
-.section-header .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-.section-body{padding:20px;}
+/* QR CARD */
+.qr-card{margin-top:18px;padding:22px 18px;display:none;flex-direction:column;align-items:center;gap:14px;text-align:center;}
+.qr-card.show{display:flex;}
+.qr-card .qr-frame{position:relative;padding:16px;background:var(--white);border:var(--border-thick);box-shadow:var(--shadow);}
+.qr-card .qr-frame img{display:block;width:min(60vw,420px);height:auto;image-rendering:pixelated;}
+.qr-card .qr-frame::before,.qr-card .qr-frame::after{content:"";position:absolute;width:20px;height:20px;background:var(--yellow);border:var(--border);}
+.qr-card .qr-frame::before{top:-10px;left:-10px;}
+.qr-card .qr-frame::after{bottom:-10px;right:-10px;}
+.qr-card .qr-link{font-family:var(--font-mono);font-size:clamp(.8rem,2vw,1rem);font-weight:700;letter-spacing:.06em;background:var(--black);color:var(--yellow);padding:10px 16px;border:var(--border);word-break:break-all;max-width:100%;}
+.qr-card .qr-caption{font-family:var(--font-mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--ink);}
+.qr-card .qr-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
 
-/* ===== TABS ===== */
-.tabs{display:flex;gap:6px;padding:10px 18px;background:var(--gray);border-bottom:var(--border);flex-wrap:wrap;}
-.tab{padding:8px 16px;border:2px solid var(--black);background:var(--white);font-family:var(--font-mono);font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;gap:6px;}
-.tab:hover{transform:translateY(-1px);}
-.tab.active{background:var(--yellow);box-shadow:2px 2px 0 var(--black);}
+/* ===== TEAMS BLOCK ===== */
+.peserta-sec{margin-top:20px;padding:16px;}
+.peserta-sec .head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.peserta-sec .head h3{font-family:var(--font-display);font-size:1.1rem;}
+.peserta-sec .head .count{background:var(--black);color:var(--yellow);padding:4px 10px;font-family:var(--font-mono);font-size:.7rem;font-weight:700;border:2px solid var(--black);}
+.peserta-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;max-height:420px;overflow-y:auto;padding:6px;border:var(--border);background:var(--bg-2);}
+.peserta-grid::-webkit-scrollbar{width:8px;}
+.peserta-grid::-webkit-scrollbar-thumb{background:var(--black);}
+.team-mini{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border:2px solid var(--black);background:var(--white);box-shadow:3px 3px 0 var(--black);text-align:center;}
+.team-mini .ava{width:56px;height:56px;border:2px solid var(--black);background:var(--gray);overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.team-mini .ava img{width:100%;height:100%;object-fit:cover;}
+.team-mini .name{font-family:var(--font-mono);font-size:.6rem;font-weight:700;line-height:1.2;word-break:break-word;max-width:100%;}
+.team-mini .cls{font-family:var(--font-mono);font-size:.52rem;background:var(--blue-soft);padding:1px 6px;border:1px solid var(--black);}
+.peserta-empty{padding:30px 14px;text-align:center;font-size:.82rem;color:var(--gray-2);}
 
-/* ===== TEAMS ===== */
-.teams-toolbar{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--gray);border-bottom:var(--border);flex-wrap:wrap;}
-.search-box{position:relative;flex:1;min-width:200px;max-width:340px;}
-.search-box input{width:100%;padding:10px 14px 10px 38px;border:2px solid var(--black);background:var(--white);font-family:var(--font);font-size:.85rem;font-weight:500;outline:none;}
-.search-box input:focus{box-shadow:0 0 0 3px var(--yellow);}
-.search-box .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--gray-2);}
-.filter-btn{padding:6px 12px;border:2px solid var(--black);background:var(--white);font-family:var(--font-mono);font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;}
-.filter-btn.active{background:var(--yellow);box-shadow:2px 2px 0 var(--black);}
-.filter-btn:hover{transform:translateY(-1px);}
-.teams-grid-wrap{padding:18px;max-height:520px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;align-content:start;background:var(--white);}
-.teams-grid-wrap::-webkit-scrollbar{width:10px;}
-.teams-grid-wrap::-webkit-scrollbar-track{background:var(--gray);}
-.teams-grid-wrap::-webkit-scrollbar-thumb{background:var(--black);border:2px solid var(--gray);}
-.admin-team-card{display:flex;align-items:center;gap:12px;padding:12px;border:2px solid var(--black);background:var(--white);box-shadow:3px 3px 0 var(--black);cursor:pointer;transition:transform .1s ease,box-shadow .1s ease;position:relative;}
-.admin-team-card:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--black);}
-.admin-team-card.disq{background:var(--red-soft);opacity:.7;}
-.admin-team-card .ava{width:48px;height:48px;border:2px solid var(--black);background:var(--gray);flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;}
-.admin-team-card .ava img{width:100%;height:100%;object-fit:cover;}
-.admin-team-card .info{flex:1;min-width:0;}
-.admin-team-card .name{font-weight:800;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;}
-.admin-team-card .meta{display:flex;align-items:center;gap:6px;margin-top:4px;font-family:var(--font-mono);font-size:.6rem;font-weight:700;}
-.admin-team-card .meta .cls{background:var(--blue-soft);padding:1px 6px;border:1px solid var(--black);}
-.admin-team-card .status-badge{position:absolute;top:6px;right:6px;font-family:var(--font-mono);font-size:.5rem;font-weight:700;padding:2px 6px;border:1px solid var(--black);display:flex;align-items:center;gap:3px;}
-.admin-team-card .status-badge .dot{width:4px;height:4px;border-radius:50%;}
-.admin-team-card .status-badge.online{background:var(--green-soft);color:var(--green);}
-.admin-team-card .status-badge.online .dot{background:var(--green);animation:blink 1.4s infinite;}
-.admin-team-card .status-badge.offline{background:var(--gray);color:var(--gray-2);}
-.admin-team-card .status-badge.offline .dot{background:var(--gray-2);}
-.admin-team-card .status-badge.disq{background:var(--red);color:var(--white);}
-.teams-empty{grid-column:1/-1;padding:50px 20px;text-align:center;color:var(--gray-2);font-size:.85rem;}
-.teams-empty svg{opacity:.4;margin-bottom:10px;}
+/* ===== CHAT PAGE ===== */
+#view-chat{position:fixed;inset:0;z-index:95;background:var(--bg);display:none;flex-direction:column;}
+#view-chat.active{display:flex;animation:viewIn .25s ease both;}
+.chat-page-header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:var(--border-thick);background:var(--white);box-shadow:0 4px 0 rgba(0,0,0,.1);flex-shrink:0;}
+.chat-page-header .back-btn{width:40px;height:40px;border:2px solid var(--black);background:var(--yellow);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;box-shadow:2px 2px 0 var(--black);}
+.chat-page-header .back-btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--black);}
+.chat-page-header .title{flex:1;min-width:0;}
+.chat-page-header .title h3{font-family:var(--font-display);font-size:1rem;}
+.chat-page-header .title p{font-family:var(--font-mono);font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gray-2);margin-top:2px;}
+.chat-page-messages{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:10px;background-image:radial-gradient(var(--black) 1px,transparent 1px);background-size:22px 22px;background-color:var(--bg);}
+.cp-msg{display:flex;gap:8px;align-items:flex-end;max-width:82%;}
+.cp-msg.mine{margin-left:auto;flex-direction:row-reverse;}
+.cp-msg .cp-ava{width:32px;height:32px;border:2px solid var(--black);flex-shrink:0;background:var(--white);overflow:hidden;display:flex;align-items:center;justify-content:center;align-self:flex-end;}
+.cp-msg .cp-ava img{width:100%;height:100%;object-fit:cover;}
+.cp-msg .cp-bubble-wrap{display:flex;flex-direction:column;}
+.cp-msg.mine .cp-bubble-wrap{align-items:flex-end;}
+.cp-msg .cp-name{font-family:var(--font-mono);font-size:.58rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin-bottom:3px;padding-left:4px;}
+.cp-msg .cp-bubble{padding:10px 14px;border:2px solid var(--black);background:var(--white);font-size:.88rem;line-height:1.45;word-wrap:break-word;white-space:pre-wrap;box-shadow:2px 2px 0 rgba(0,0,0,.15);}
+.cp-msg.mine .cp-bubble{background:var(--yellow);}
+.cp-msg .cp-time{font-family:var(--font-mono);font-size:.55rem;color:var(--gray-2);margin-top:3px;padding:0 4px;}
 
-/* ===== HEALTH ===== */
-.health-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
-.health-item{padding:14px 16px;border:2px solid var(--black);background:var(--white);display:flex;align-items:center;gap:12px;}
-.health-item .h-icon{width:36px;height:36px;border:2px solid var(--black);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.health-item .h-icon.ok{background:var(--green-soft);color:var(--green);}
-.health-item .h-icon.warn{background:var(--yellow);color:var(--black);}
-.health-item .h-icon.err{background:var(--red-soft);color:var(--red);}
-.health-item .h-info{flex:1;min-width:0;}
-.health-item .h-label{font-family:var(--font-mono);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--gray-2);}
-.health-item .h-value{font-weight:800;font-size:.9rem;margin-top:2px;}
+/* ===== COUNTDOWN ===== */
+#view-countdown{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:var(--black);overflow:hidden;}
+#view-countdown.active{display:flex;}
+.countdown-stage{position:relative;display:flex;flex-direction:column;align-items:center;padding:20px;z-index:2;}
+.countdown-number{font-family:var(--font-display);font-size:clamp(8rem,30vw,22rem);line-height:1;color:var(--yellow);border:8px solid var(--yellow);padding:16px 48px;background:var(--black);animation:countPop 1s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 0 80px rgba(255,217,61,.6);text-shadow:0 0 40px rgba(255,217,61,.8);}
+@keyframes countPop{0%{transform:scale(2);opacity:0;filter:blur(20px);}40%{transform:scale(.95);opacity:1;filter:blur(0);}100%{transform:scale(.92);opacity:.95;}}
+.countdown-label{font-family:var(--font-mono);letter-spacing:.4em;text-transform:uppercase;font-size:.86rem;font-weight:700;color:var(--black);margin-top:24px;background:var(--yellow);padding:12px 24px;border:var(--border-thick);box-shadow:0 0 30px rgba(255,217,61,.5);}
+.countdown-bg{position:absolute;inset:0;overflow:hidden;z-index:1;}
+.cd-particle{position:absolute;width:12px;height:12px;background:var(--yellow);border:2px solid var(--yellow);animation:cdFloat var(--dur,3s) linear infinite;animation-delay:var(--delay,0s);}
+.cd-particle.red{background:var(--red);border-color:var(--red);}
+.cd-particle.blue{background:var(--blue);border-color:var(--blue);}
+.cd-particle.green{background:var(--green);border-color:var(--green);}
+.cd-particle.circle{border-radius:50%;}
+@keyframes cdFloat{0%{opacity:0;transform:translate(0,0) rotate(0);}20%{opacity:1;}100%{opacity:0;transform:translate(var(--tx,0),var(--ty,-100vh)) rotate(720deg);}}
+.cd-burst{position:absolute;left:50%;top:50%;width:30px;height:30px;border:4px solid var(--yellow);border-radius:50%;transform:translate(-50%,-50%) scale(0);animation:cdBurstAnim 1s ease-out infinite;}
+@keyframes cdBurstAnim{0%{opacity:.9;transform:translate(-50%,-50%) scale(.5);}100%{opacity:0;transform:translate(-50%,-50%) scale(8);}}
 
-/* ===== QUIZ CONTROL ===== */
-.quiz-control-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
-@media(max-width:900px){.quiz-control-grid{grid-template-columns:1fr;}}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-@media(max-width:640px){.form-row{grid-template-columns:1fr;}}
-.quiz-control-actions{display:flex;flex-direction:column;gap:12px;padding:20px;background:var(--gray);border:2px solid var(--black);}
-.quiz-control-actions h3{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px;}
-.quiz-control-actions .status-box{padding:12px;background:var(--white);border:2px solid var(--black);font-family:var(--font-mono);font-size:.72rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
-.quiz-control-actions .status-box .dot{width:8px;height:8px;border-radius:50%;background:var(--gray-2);flex-shrink:0;}
-.quiz-control-actions .status-box.ready .dot{background:var(--green);animation:blink 1.4s infinite;}
-.quiz-control-actions .status-box.running .dot{background:var(--yellow);animation:blink .8s infinite;}
-.quiz-control-actions .status-box.paused .dot{background:var(--orange);}
-.quiz-control-actions .status-box.ended .dot{background:var(--red);}
-.control-btn-grid{display:grid;grid-template-columns:1fr;gap:10px;}
-.control-btn-grid .btn{width:100%;justify-content:flex-start;padding:14px 18px;font-size:.85rem;text-transform:none;letter-spacing:.02em;}
-
-/* ===== VIOLATIONS ===== */
-.violations-list{display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto;}
-.violations-list::-webkit-scrollbar{width:8px;}
-.violations-list::-webkit-scrollbar-thumb{background:var(--black);}
-.violation-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:2px solid var(--black);background:var(--red-soft);animation:violationIn .3s ease both;}
-@keyframes violationIn{from{opacity:0;transform:translateX(-10px);}to{opacity:1;transform:none;}}
-.violation-item .v-icon{width:32px;height:32px;border:2px solid var(--black);background:var(--red);color:var(--white);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.violation-item .v-info{flex:1;min-width:0;}
-.violation-item .v-name{font-weight:800;font-size:.85rem;}
-.violation-item .v-reason{font-family:var(--font-mono);font-size:.66rem;font-weight:700;color:var(--red);margin-top:2px;}
-.violation-item .v-time{font-family:var(--font-mono);font-size:.6rem;color:var(--gray-2);margin-top:4px;}
-.violation-item .v-action{flex-shrink:0;}
-.violation-empty{padding:30px 20px;text-align:center;color:var(--gray-2);font-size:.82rem;background:var(--gray);}
-.violation-empty svg{opacity:.4;margin-bottom:8px;}
-
-/* ===== UPLOAD ===== */
-.upload-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px;}
-@media(max-width:900px){.upload-grid{grid-template-columns:1fr;}}
-.upload-card{padding:16px;border:2px solid var(--black);background:var(--white);box-shadow:var(--shadow-sm);}
-.upload-card .u-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
-.upload-card .u-title{font-family:var(--font-mono);font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:6px;}
-.upload-card .u-badge{padding:2px 8px;border:2px solid var(--black);font-family:var(--font-mono);font-size:.6rem;font-weight:700;background:var(--yellow);}
-.upload-card .u-file-input{display:none;}
-.upload-card .u-file-label{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border:2px dashed var(--black);background:var(--gray);cursor:pointer;font-family:var(--font-mono);font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;transition:background .15s ease;text-align:center;min-height:80px;}
-.upload-card .u-file-label:hover{background:var(--yellow);}
-.upload-card .u-file-label.has-file{background:var(--green-soft);border-style:solid;border-color:var(--green);color:var(--green);}
-.upload-card .u-file-label .info{display:flex;flex-direction:column;gap:3px;align-items:center;}
-.upload-card .u-file-label .info small{font-size:.6rem;font-weight:600;opacity:.7;}
-.upload-result{padding:12px 14px;border:2px solid var(--black);background:var(--white);font-size:.82rem;margin-top:12px;line-height:1.5;}
-.upload-result.ok{background:var(--green-soft);}
-.upload-result.err{background:var(--red-soft);}
-.upload-result.warn{background:var(--yellow);}
-.upload-result ul{margin:6px 0 0 18px;}
-.upload-result strong{font-weight:800;}
-
-/* ===== MODAL ===== */
-#modal-overlay{position:fixed;inset:0;z-index:150;background:rgba(10,10,10,.7);display:none;align-items:center;justify-content:center;padding:20px;}
-#modal-overlay.active{display:flex;}
-.modal{width:min(460px,100%);padding:24px;border:var(--border-thick);background:var(--white);box-shadow:var(--shadow-lg);}
-.modal h3{font-family:var(--font-display);font-size:1.05rem;margin-bottom:8px;}
-.modal p{font-size:.86rem;line-height:1.5;margin:0 0 18px;white-space:pre-line;}
-.modal-actions{display:flex;gap:8px;justify-content:flex-end;}
+/* ===== LEADERBOARD ===== */
+.leaderboard-sec{margin-top:20px;padding:16px;}
+.lb-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.lb-tab{padding:10px 18px;border:var(--border);background:var(--white);font-family:var(--font-mono);font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;box-shadow:var(--shadow-sm);transition:transform .1s ease,box-shadow .1s ease;}
+.lb-tab:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--black);}
+.lb-tab.active{background:var(--yellow);}
+.lb-tab.active[data-k="7"]{background:var(--blue-soft);}
+.lb-tab.active[data-k="8"]{background:var(--green-soft);}
+.lb-tab.active[data-k="9"]{background:var(--red-soft);}
+.lb-panel{display:none;}
+.lb-panel.active{display:block;animation:viewIn .25s ease both;}
+.lb-panel .lb-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.lb-panel .lb-head h4{font-family:var(--font-display);font-size:1rem;}
+.lb-panel .lb-head .count{font-family:var(--font-mono);font-size:.64rem;font-weight:700;background:var(--black);color:var(--yellow);padding:3px 9px;border:2px solid var(--black);}
+.lb-list{display:flex;flex-direction:column;gap:8px;}
+.lb-empty{padding:26px 14px;text-align:center;font-family:var(--font-mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;background:var(--bg-2);border:2px dashed var(--black);}
+.lb-row{display:grid;grid-template-columns:46px 44px 1fr auto auto;gap:10px;align-items:center;padding:10px 12px;border:var(--border);background:var(--white);box-shadow:3px 3px 0 var(--black);}
+.lb-row .rank{font-family:var(--font-display);font-size:1rem;text-align:center;background:var(--gray);border:2px solid var(--black);padding:4px;}
+.lb-row .lb-ava{width:40px;height:40px;border:2px solid var(--black);overflow:hidden;background:var(--gray);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.lb-row .lb-ava img{width:100%;height:100%;object-fit:cover;}
+.lb-row .team-name{font-weight:700;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lb-row .team-name small{display:block;font-family:var(--font-mono);font-size:.56rem;font-weight:600;}
+.lb-row .score{font-family:var(--font-display);font-size:.92rem;background:var(--yellow);padding:3px 9px;border:2px solid var(--black);white-space:nowrap;}
+.lb-row .time{font-family:var(--font-mono);font-size:.62rem;font-weight:600;white-space:nowrap;}
+/* top 5 colors */
+.lb-row.r1{background:linear-gradient(135deg,#ffd93d 0%,#ffb800 100%);border-color:var(--black);}
+.lb-row.r1 .rank{background:var(--black);color:var(--yellow);}
+.lb-row.r2{background:linear-gradient(135deg,#e6e6e6 0%,#c6c6c6 100%);}
+.lb-row.r2 .rank{background:#9c9c9c;color:var(--white);}
+.lb-row.r3{background:linear-gradient(135deg,#ffb37a 0%,#e07b2c 100%);}
+.lb-row.r3 .rank{background:#c85e00;color:var(--white);}
+.lb-row.r4{background:var(--blue-soft);}
+.lb-row.r5{background:var(--green-soft);}
+@media(max-width:640px){.lb-row{grid-template-columns:36px 34px 1fr auto;}.lb-row .time{grid-column:3/-1;font-size:.56rem;margin-top:-4px;}.lb-row .lb-ava{width:34px;height:34px;}}
 
 /* ===== TOAST ===== */
 #toast-stack{position:fixed;top:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:6px;max-width:340px;}
@@ -213,15 +218,12 @@ h1,h2,h3,h4{font-weight:800;letter-spacing:-.02em;line-height:1.1;}
 .toast.success{background:var(--green-soft);}
 .toast.warn{background:var(--yellow);}
 @keyframes toastIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:none;}}
-.toast svg{flex-shrink:0;margin-top:2px;}
 
 @media(max-width:640px){
-  .stats-grid{grid-template-columns:repeat(2,1fr);}
-  .stat-card{padding:14px 16px;}
-  .stat-card .value{font-size:1.5rem;}
-  .section-body{padding:14px;}
-  .teams-grid-wrap{grid-template-columns:1fr;max-height:400px;}
-  .upload-grid{grid-template-columns:1fr;}
+  .brand-bar{padding:12px 12px;margin:12px 0 14px;}
+  .brand-bar .logo{width:52px;height:52px;}
+  .peserta-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));}
+  .team-mini .ava{width:44px;height:44px;}
 }
 </style>
 </head>
@@ -229,1220 +231,593 @@ h1,h2,h3,h4{font-weight:800;letter-spacing:-.02em;line-height:1.1;}
 
 <div id="bg-pattern"></div>
 
-<!-- LOGIN -->
-<div id="login-view">
-  <div class="login-card">
-    <div class="eyebrow" style="margin-bottom:8px;">ADMIN ACCESS</div>
-    <h1>MASUK PANEL</h1>
-    <p>Masukkan username dan password admin untuk mengakses kontrol kompetisi.</p>
-    <div class="field"><label>Username</label><input class="input" id="login-user" type="text" placeholder="admin" autocomplete="username" /></div>
-    <div class="field"><label>Password</label><input class="input" id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password" /></div>
-    <button class="btn block lg" id="btn-login">MASUK <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
-    <div id="login-error" style="margin-top:12px;font-family:var(--font-mono);font-size:.72rem;color:var(--red);display:none;"></div>
+<!-- FLASHSCREEN -->
+<section id="flashscreen" class="active">
+  <div class="fs-grid-bg"></div>
+  <div class="fs-stage">
+    <div class="fs-final" id="fs-final">
+      <div class="fs-final-bg">
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <div class="shape s1"></div>
+        <div class="shape s2"></div>
+        <div class="shape s3"></div>
+        <div class="shape s4"></div>
+        <div class="shape s5"></div>
+        <div class="fs-float-particles" id="fs-float-particles"></div>
+      </div>
+      <img class="fs-final-logo" id="fs-final-img" src="https://res.cloudinary.com/itxubfqn/image/upload/v1797094061/v41kkgnknlwvfrcu1osx.png" alt="NOC Logo" onerror="this.style.display='none'" />
+    </div>
   </div>
-</div>
+</section>
 
-<!-- MAIN APP -->
-<main id="app" style="display:none;">
-  <section id="view-admin" style="display:flex;flex-direction:column;min-height:100dvh;">
-
-    <header class="admin-header">
-      <div class="container">
-        <div class="brand">
-          <div class="brand-logo">
-            <img src="https://res.cloudinary.com/itxubfqn/image/upload/v1797094061/v41kkgnknlwvfrcu1osx.png" alt="NOC Logo" />
-          </div>
-          <div class="brand-text">
-            <h1>NOC ADMIN PANEL</h1>
-            <p>Nelbog of Champions</p>
-          </div>
+<main id="app">
+  <div class="container" id="brand-bar-wrap" style="display:none;">
+    <div class="brand-bar">
+      <div class="left">
+        <div class="logo"><img src="https://res.cloudinary.com/itxubfqn/image/upload/v1797094061/v41kkgnknlwvfrcu1osx.png" alt="NOC" /></div>
+        <div class="title">
+          <h1>NOC · MONITOR</h1>
+          <p>NELBOG OF CHAMPIONS — PANTAU LANGSUNG</p>
         </div>
-        <div class="header-actions">
-          <div class="status-pill">
-            <span class="dot"></span>
-            <span id="header-status">LIVE MONITORING</span>
-          </div>
-          <button class="btn white sm" id="btn-reload-page">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-            RELOAD
+      </div>
+      <div class="right">
+        <div class="pill-status" id="online-pill"><span class="dot"></span>ONLINE <span class="count" id="online-count">0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MONITOR PAGE -->
+  <section class="view" id="view-monitor">
+    <div class="container">
+      <div class="monitor-hero brutal" style="background:var(--yellow);">
+        <div class="eyebrow">MONITOR</div>
+        <h1>PANTAU KOMPETISI</h1>
+        <p>Lihat obrolan peserta, pantau peserta yang sudah terdaftar, dan scan QR untuk membuka web quiz.</p>
+        <div class="action-row">
+          <button class="big-btn chat" id="btn-open-chat">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            LIHAT OBROLAN
           </button>
-          <button class="btn red sm" id="btn-logout">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            LOGOUT
+          <button class="big-btn qr" id="btn-open-qr">
+            <span class="icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" stroke="#0a0a0a" stroke-width="2"/><rect x="14" y="3" width="7" height="7" stroke="#0a0a0a" stroke-width="2"/><rect x="3" y="14" width="7" height="7" stroke="#0a0a0a" stroke-width="2"/><rect x="5.5" y="5.5" width="2" height="2" fill="#0a0a0a"/><rect x="16.5" y="5.5" width="2" height="2" fill="#0a0a0a"/><rect x="5.5" y="16.5" width="2" height="2" fill="#0a0a0a"/><path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM19 19h2v2h-2z" fill="#0a0a0a"/></svg></span>
+            TAMPILKAN QR
           </button>
         </div>
       </div>
-    </header>
 
-    <div class="admin-main">
-      <div class="container">
-
-        <!-- STATS -->
-        <div class="stats-grid">
-          <div class="stat-card yellow">
-            <div class="label">Total Tim Terdaftar</div>
-            <div class="value" id="stat-total-teams">0</div>
-            <div class="sub">peserta terdaftar</div>
-          </div>
-          <div class="stat-card green">
-            <div class="label">Tim Online</div>
-            <div class="value" id="stat-online-teams">0</div>
-            <div class="sub">di waiting room</div>
-          </div>
-          <div class="stat-card red">
-            <div class="label">Pelanggaran</div>
-            <div class="value" id="stat-violations">0</div>
-            <div class="sub">cheat reports</div>
-          </div>
-          <div class="stat-card blue">
-            <div class="label">Status Kompetisi</div>
-            <div class="value" id="stat-status" style="font-size:1.1rem;font-family:var(--font-mono);letter-spacing:.1em;">IDLE</div>
-            <div class="sub">quiz status</div>
-          </div>
-          <div class="stat-card purple">
-            <div class="label">Total Soal</div>
-            <div class="value" id="stat-questions">0</div>
-            <div class="sub">semua angkatan</div>
-          </div>
+      <!-- QR CARD -->
+      <div class="qr-card brutal" id="qr-card">
+        <div class="qr-caption">SCAN UNTUK MASUK QUIZ</div>
+        <div class="qr-frame">
+          <img id="qr-img" src="" alt="QR Code" />
         </div>
-
-        <!-- SERVER HEALTH -->
-        <section class="section">
-          <div class="section-header">
-            <div class="title">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-              <span>SERVER HEALTH</span>
-            </div>
-            <div class="actions">
-              <span style="font-family:var(--font-mono);font-size:.62rem;color:var(--gray);" id="health-updated">—</span>
-              <button class="btn yellow sm" id="btn-refresh-health">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-                REFRESH
-              </button>
-            </div>
-          </div>
-          <div class="section-body">
-            <div class="health-grid" id="health-grid">
-              <div class="health-item">
-                <div class="h-icon ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div>
-                <div class="h-info"><div class="h-label">API Server</div><div class="h-value" id="health-api">Checking…</div></div>
-              </div>
-              <div class="health-item">
-                <div class="h-icon ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div>
-                <div class="h-info"><div class="h-label">Database</div><div class="h-value" id="health-db">Checking…</div></div>
-              </div>
-              <div class="health-item">
-                <div class="h-icon ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div>
-                <div class="h-info"><div class="h-label">Socket.IO</div><div class="h-value" id="health-socket">Checking…</div></div>
-              </div>
-              <div class="health-item">
-                <div class="h-icon ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div>
-                <div class="h-info"><div class="h-label">Latency</div><div class="h-value" id="health-latency">— ms</div></div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- UPLOAD SOAL JSON -->
-        <section class="section">
-          <div class="section-header">
-            <div class="title">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <span>UPLOAD SOAL JSON</span>
-              <span class="count" id="questions-count-badge">0</span>
-            </div>
-            <div class="actions">
-              <button class="btn yellow sm" id="btn-refresh-questions">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-                REFRESH
-              </button>
-            </div>
-          </div>
-          <div class="section-body">
-            <div style="font-family:var(--font-mono);font-size:.7rem;line-height:1.7;padding:12px 14px;background:var(--blue-soft);border:2px solid var(--black);margin-bottom:16px;">
-              <strong>📌 CARA UPLOAD:</strong> Upload 3 file JSON terpisah (angkatan 7, 8, 9) — atau 1 file berisi array <code>[{angkatan:7,questions:[...]},{angkatan:8,...}]</code>. Upload bersifat <strong>REPLACE</strong> (soal lama di angkatan tsb dihapus). Field wajib per soal: <code>question</code>, <code>options</code> (4 pilihan), <code>correct</code> (a/b/c/d). Opsional: <code>imageUrl</code>, <code>nomor</code>, <code>points</code>.
-            </div>
-
-            <div class="upload-grid">
-              <div class="upload-card">
-                <div class="u-header">
-                  <div class="u-title">📚 Angkatan 7</div>
-                  <div class="u-badge" id="badge-7">0 soal</div>
-                </div>
-                <input type="file" id="file-7" class="u-file-input" accept=".json,application/json" />
-                <label for="file-7" class="u-file-label" id="label-7">
-                  <div class="info">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                    <span>PILIH FILE JSON</span>
-                    <small>atau drop di sini</small>
-                  </div>
-                </label>
-              </div>
-              <div class="upload-card">
-                <div class="u-header">
-                  <div class="u-title">📚 Angkatan 8</div>
-                  <div class="u-badge" id="badge-8">0 soal</div>
-                </div>
-                <input type="file" id="file-8" class="u-file-input" accept=".json,application/json" />
-                <label for="file-8" class="u-file-label" id="label-8">
-                  <div class="info">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                    <span>PILIH FILE JSON</span>
-                    <small>atau drop di sini</small>
-                  </div>
-                </label>
-              </div>
-              <div class="upload-card">
-                <div class="u-header">
-                  <div class="u-title">📚 Angkatan 9</div>
-                  <div class="u-badge" id="badge-9">0 soal</div>
-                </div>
-                <input type="file" id="file-9" class="u-file-input" accept=".json,application/json" />
-                <label for="file-9" class="u-file-label" id="label-9">
-                  <div class="info">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                    <span>PILIH FILE JSON</span>
-                    <small>atau drop di sini</small>
-                  </div>
-                </label>
-              </div>
-            </div>
-
-            <button class="btn green block lg" id="btn-upload-all">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              UPLOAD SEMUA SOAL
-            </button>
-
-            <div id="upload-result" style="display:none;"></div>
-          </div>
-        </section>
-
-        <!-- TEAMS -->
-        <section class="section">
-          <div class="section-header">
-            <div class="title">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-              <span>PESERTA TERDAFTAR</span>
-              <span class="count" id="teams-count-badge">0</span>
-            </div>
-            <div class="actions">
-              <button class="btn yellow sm" id="btn-refresh-teams">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-                REFRESH
-              </button>
-            </div>
-          </div>
-          <div class="teams-toolbar">
-            <div class="search-box">
-              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input type="text" id="team-search" placeholder="Cari nama tim, kelas, atau anggota…" autocomplete="off" />
-            </div>
-            <button class="filter-btn active" data-filter="all">SEMUA</button>
-            <button class="filter-btn" data-filter="online">ONLINE</button>
-            <button class="filter-btn" data-filter="offline">OFFLINE</button>
-            <button class="filter-btn" data-filter="7">KELAS 7</button>
-            <button class="filter-btn" data-filter="8">KELAS 8</button>
-            <button class="filter-btn" data-filter="9">KELAS 9</button>
-            <button class="filter-btn" data-filter="finished">SELESAI</button>
-          </div>
-          <div class="teams-grid-wrap" id="teams-grid">
-            <div class="teams-empty">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <p>Memuat data tim…</p>
-            </div>
-          </div>
-        </section>
-
-        <!-- QUIZ CONTROL -->
-        <section class="section">
-          <div class="section-header">
-            <div class="title">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              <span>KONTROL KOMPETISI</span>
-            </div>
-          </div>
-          <div class="section-body">
-            <div class="quiz-control-grid">
-
-              <div>
-                <h3 style="font-family:var(--font-mono);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg>
-                  PENGATURAN QUIZ
-                </h3>
-
-                <div class="form-row">
-                  <div class="field">
-                    <label for="input-duration">Durasi Quiz (menit) *</label>
-                    <input class="input" id="input-duration" type="number" min="1" max="180" placeholder="40" required />
-                  </div>
-                  <div class="field">
-                    <label for="input-countdown">Countdown (detik) *</label>
-                    <input class="input" id="input-countdown" type="number" min="1" max="10" placeholder="3" required />
-                  </div>
-                </div>
-
-                <div class="form-row">
-                  <div class="field">
-                    <label for="input-total-questions">Jumlah Soal</label>
-                    <input class="input" id="input-total-questions" type="number" min="1" max="100" placeholder="40" />
-                  </div>
-                  <div class="field">
-                    <label for="input-points">Poin per Soal</label>
-                    <input class="input" id="input-points" type="number" min="0.5" max="10" step="0.5" placeholder="2.5" />
-                  </div>
-                </div>
-
-                <div class="field">
-                  <label for="input-grade">Kelas yang Ikut</label>
-                  <input class="input" id="input-grade" type="text" placeholder="7, 8, 9" value="7, 8, 9" />
-                </div>
-
-                <button class="btn block" id="btn-save-config" style="margin-top:6px;">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                  SIMPAN PENGATURAN
-                </button>
-              </div>
-
-              <div class="quiz-control-actions">
-                <h3>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                  KONTROL LANGSUNG
-                </h3>
-
-                <div class="status-box" id="quiz-status-box">
-                  <span class="dot"></span>
-                  <span id="quiz-status-text">IDLE — Quiz belum dimulai</span>
-                </div>
-
-                <div class="control-btn-grid">
-                  <button class="btn green" id="btn-start-quiz" disabled>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                    MULAI KOMPETISI
-                  </button>
-                  <button class="btn orange" id="btn-pause-quiz" disabled>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-                    PAUSE / LANJUTKAN
-                  </button>
-                  <button class="btn red" id="btn-end-quiz" disabled>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14"/></svg>
-                    AKHIRI KOMPETISI
-                  </button>
-                  <button class="btn blue" id="btn-reset-quiz" disabled>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-                    RESET SKOR QUIZ
-                  </button>
-                </div>
-
-                <div style="font-family:var(--font-mono);font-size:.62rem;line-height:1.6;color:var(--ink);margin-top:12px;padding:10px;background:rgba(0,0,0,.06);border-left:3px solid var(--black);">
-                  <strong>Info:</strong> Isi durasi & countdown sebelum menekan <strong>MULAI</strong>. Tombol MULAI akan aktif setelah pengaturan valid.
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </section>
-
-        <!-- VIOLATIONS -->
-        <section class="section">
-          <div class="section-header">
-            <div class="title">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-              <span>PELANGGARAN / KECURANGAN</span>
-              <span class="count" id="violations-count-badge">0</span>
-            </div>
-            <div class="actions">
-              <button class="btn yellow sm" id="btn-refresh-violations">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-                REFRESH
-              </button>
-              <button class="btn red sm" id="btn-clear-violations">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                BERSIHKAN
-              </button>
-            </div>
-          </div>
-          <div class="section-body">
-            <div class="violations-list" id="violations-list">
-              <div class="violation-empty">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-                <p>Belum ada pelanggaran. Semua peserta bersih.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
+        <div class="qr-link" id="qr-link">noc-nelbog.vercel.app/quiz</div>
+        <div class="qr-actions">
+          <a class="btn black sm" id="qr-open-link" href="https://noc-nelbog.vercel.app/quiz" target="_blank" rel="noopener">BUKA LINK</a>
+          <button class="btn white sm" id="qr-copy">SALIN LINK</button>
+          <button class="btn red sm" id="qr-close">TUTUP</button>
+        </div>
       </div>
+
+      <!-- PESERTA BLOCK -->
+      <div class="peserta-sec brutal">
+        <div class="head">
+          <h3>PESERTA TERDAFTAR</h3>
+          <span class="count" id="peserta-count">0</span>
+        </div>
+        <div class="peserta-grid" id="peserta-grid">
+          <div class="peserta-empty" style="grid-column:1/-1;">Memuat peserta…</div>
+        </div>
+      </div>
+
+      <!-- LEADERBOARD -->
+      <div class="leaderboard-sec brutal">
+        <div class="head" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+          <h3 style="font-family:var(--font-display);font-size:1.1rem;">LEADERBOARD</h3>
+          <span style="font-family:var(--font-mono);font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;">TOP 5 PER ANGKATAN</span>
+        </div>
+        <div class="lb-tabs">
+          <button class="lb-tab active" data-k="7">KELAS 7</button>
+          <button class="lb-tab" data-k="8">KELAS 8</button>
+          <button class="lb-tab" data-k="9">KELAS 9</button>
+        </div>
+        <div class="lb-panel active" id="lb-panel-7">
+          <div class="lb-head"><h4>ANGKATAN 7</h4><span class="count" id="lb-count-7">0</span></div>
+          <div class="lb-list" id="lb-list-7"><div class="lb-empty">BELUM ADA YANG SUBMIT</div></div>
+        </div>
+        <div class="lb-panel" id="lb-panel-8">
+          <div class="lb-head"><h4>ANGKATAN 8</h4><span class="count" id="lb-count-8">0</span></div>
+          <div class="lb-list" id="lb-list-8"><div class="lb-empty">BELUM ADA YANG SUBMIT</div></div>
+        </div>
+        <div class="lb-panel" id="lb-panel-9">
+          <div class="lb-head"><h4>ANGKATAN 9</h4><span class="count" id="lb-count-9">0</span></div>
+          <div class="lb-list" id="lb-list-9"><div class="lb-empty">BELUM ADA YANG SUBMIT</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAT PAGE -->
+  <section class="view" id="view-chat">
+    <div class="chat-page-header">
+      <button class="back-btn" id="btn-chat-back" title="Kembali"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+      <div class="title"><h3>OBROLAN PESERTA</h3><p>SEMUA KELAS · GLOBAL</p></div>
+    </div>
+    <div class="chat-page-messages" id="chat-page-messages"></div>
+  </section>
+
+  <!-- COUNTDOWN -->
+  <section class="view" id="view-countdown">
+    <div class="countdown-bg" id="countdown-bg"></div>
+    <div class="countdown-stage">
+      <div class="cd-burst"></div>
+      <div class="countdown-number" id="countdown-number">3</div>
+      <div class="countdown-label">KOMPETISI SEGERA DIMULAI</div>
     </div>
   </section>
 </main>
 
 <div id="toast-stack"></div>
-<div id="modal-overlay"><div class="modal"><h3 id="modal-title">Konfirmasi</h3><p id="modal-text">—</p><div class="modal-actions"><button class="btn white sm" id="modal-cancel">BATAL</button><button class="btn sm" id="modal-confirm">YA, LANJUTKAN</button></div></div></div>
 
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
 <script>
 "use strict";
 
 const CONFIG = {
-  API_BASE: "http://node-punyasenzprivate1.senzhosting.my.id:2006",
-  SOCKET_URL: "http://node-punyasenzprivate1.senzhosting.my.id:2006"
+  API_BASE: "https://unlock-papua-concepts-bid.trycloudflare.com",
+  SOCKET_URL: "https://unlock-papua-concepts-bid.trycloudflare.com",
+  QUIZ_URL: "noc-nelbog.vercel.app/quiz",
+  QUIZ_URL_FULL: "https://noc-nelbog.vercel.app/quiz",
+  COUNTDOWN_SOUND: "https://www.myinstants.com/media/sounds/321go.mp3"
 };
 
 const State = {
-  adminToken: null,
   socket: null,
   teams: [],
-  onlineTeamIds: new Set(),
-  violations: [],
-  questions: { 7: [], 8: [], 9: [] },
-  quiz: {
-    status: "idle",
-    config: { duration: 40, countdown: 3, total_questions: 40, points: 2.5, grades: [7, 8, 9] },
-    saved: false
-  },
-  filters: { search: "", type: "all" },
-  uploadFiles: { 7: null, 8: null, 9: null }
+  online: new Set(),
+  chat: [],
+  chatOpen: false,
+  leaderboard: { 7: [], 8: [], 9: [] },
+  activeKelas: 7
 };
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const escapeHtml = (str) => String(str ?? "").replace(/[&<>"']/g, (s) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-function toast(msg, type = "info", dur = 4200) {
-  const stack = $("#toast-stack");
+/* ============ AUDIO ============ */
+const AudioManager = {
+  countdown: null,
+  init() {
+    try {
+      this.countdown = new Audio(CONFIG.COUNTDOWN_SOUND);
+      this.countdown.preload = "auto";
+      this.countdown.volume = 0.85;
+    } catch {}
+  },
+  playCountdown() {
+    try {
+      if (this.countdown) {
+        this.countdown.currentTime = 0;
+        this.countdown.play().catch(e => console.warn("[Audio] countdown:", e.message));
+      }
+    } catch {}
+  },
+  stop() {
+    try { if (this.countdown) { this.countdown.pause(); this.countdown.currentTime = 0; } } catch {}
+  }
+};
+
+/* ============ VIEWS ============ */
+function showView(id) {
+  $$(".view").forEach(v => v.classList.remove("active"));
+  const v = document.getElementById(id);
+  if (v) v.classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  const bb = $("#brand-bar-wrap");
+  if (bb) bb.style.display = (id === "view-monitor") ? "block" : "block";
+}
+
+function toast(msg, type = "info", dur = 3600) {
+  const stack = $("#toast-stack"); if (!stack) return;
   const el = document.createElement("div");
   el.className = "toast " + type;
-  const icons = {
-    info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
-    success: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',
-    error: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
-    warn: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
-  };
-  el.innerHTML = `${icons[type] || icons.info}<span>${escapeHtml(msg)}</span>`;
+  el.innerHTML = `<span>${escapeHtml(msg)}</span>`;
   stack.appendChild(el);
   setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 300); }, dur);
 }
 
-function openModal({ title, text, confirmText = "YA, LANJUTKAN", confirmClass = "", onConfirm, onCancel }) {
-  const overlay = $("#modal-overlay");
-  $("#modal-title").textContent = title;
-  $("#modal-text").textContent = text;
-  const confirmBtn = $("#modal-confirm");
-  confirmBtn.textContent = confirmText;
-  confirmBtn.className = "btn sm " + confirmClass;
-  overlay.classList.add("active");
-  const close = () => overlay.classList.remove("active");
-  confirmBtn.onclick = () => { close(); onConfirm && onConfirm(); };
-  $("#modal-cancel").onclick = () => { close(); onCancel && onCancel(); };
-  overlay.onclick = (e) => { if (e.target === overlay) { close(); onCancel && onCancel(); } };
-}
-
-const Beep = {
-  ctx: null,
-  init() {
-    try {
-      if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-      if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
-    } catch {}
-  },
-  play(freq = 800, duration = 0.15) {
-    if (!this.ctx) this.init();
-    if (!this.ctx) return;
-    try {
-      const ctx = this.ctx;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "square";
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + duration + 0.05);
-    } catch {}
-  }
-};
-
 /* ============ API ============ */
 const API = {
-  async request(path, options = {}) {
+  async request(path) {
     const url = CONFIG.API_BASE.replace(/\/$/, "") + path;
-    const headers = Object.assign({ "Accept": "application/json" }, options.headers || {});
-    if (options.body && !(options.body instanceof FormData)) headers["Content-Type"] = "application/json";
-    if (State.adminToken && options.auth !== false) headers["Authorization"] = "Bearer " + State.adminToken;
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 20000);
-    try {
-      const res = await fetch(url, { ...options, headers, signal: controller.signal });
-      const text = await res.text();
-      let data = null;
-      try { data = text ? JSON.parse(text) : null; } catch { data = { raw: text }; }
-      if (!res.ok) {
-        const msg = (data && (data.message || data.error)) || `HTTP ${res.status}`;
-        const err = new Error(msg); err.status = res.status; err.data = data; throw err;
-      }
-      return data;
-    } catch (err) {
-      if (err.name === "AbortError") throw new Error("Timeout.");
-      throw err;
-    } finally { clearTimeout(timeout); }
+    const res = await fetch(url, { headers: { "Accept": "application/json" } });
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch { data = { raw: text }; }
+    if (!res.ok) throw new Error((data && (data.message || data.error)) || ("HTTP " + res.status));
+    return data;
   },
-  health() { return this.request("/api/health", { auth: false }); },
-  adminLogin(u, p) { return this.request("/api/auth/admin/login", { method: "POST", body: JSON.stringify({ username: u, password: p }), auth: false }); },
-  getTeams() { return this.request("/api/admin/teams").catch(() => this.request("/api/teams", { auth: false })); },
-  getQuestions() { return this.request("/api/admin/questions"); },
-  saveConfig(cfg) { return this.request("/api/admin/quiz/configure", { method: "POST", body: JSON.stringify(cfg) }); },
-  startQuiz(cfg) { return this.request("/api/admin/start", { method: "POST", body: JSON.stringify(cfg) }); },
-  pauseQuiz(action) { return this.request("/api/admin/quiz/pause", { method: "POST", body: JSON.stringify({ action }) }); },
-  endQuiz() { return this.request("/api/admin/end", { method: "POST", body: JSON.stringify({}) }); },
-  resetQuiz() { return this.request("/api/admin/reset-all", { method: "POST", body: JSON.stringify({ mode: "quiz" }) }); },
-  disqualify(teamId, reason) { return this.request(`/api/admin/team/${teamId}/disqualify`, { method: "POST", body: JSON.stringify({ reason }) }); },
-  restore(teamId) { return this.request(`/api/admin/restore/${teamId}`, { method: "POST", body: JSON.stringify({}) }); },
-  resetTeam(teamId) { return this.request(`/api/admin/reset/${teamId}`, { method: "POST", body: JSON.stringify({}) }); },
-  deleteTeam(teamId) { return this.request(`/api/admin/teams/${teamId}`, { method: "DELETE" }); },
-  getViolations() { return this.request("/api/admin/violations"); },
-  clearViolations() { return this.request("/api/admin/violations", { method: "DELETE" }); },
-  uploadQuestionsBulk(groups) { return this.request("/api/admin/questions/bulk", { method: "POST", body: JSON.stringify(groups) }); }
+  getTeams() { return this.request("/api/teams"); },
+  getLeaderboard(angkatan) { return this.request(`/api/quiz/leaderboard/${angkatan}`); }
 };
 
+/* ============ AVATAR ============ */
 const AVATAR_STYLES = ["adventurer","bottts","fun-emoji","lorelei","micah","miniavs","notionists","open-peeps","personas","pixel-art"];
-function dicebearUrl(style, seed, size = 96) { return `https://api.dicebear.com/11.x/${style}/svg?seed=${encodeURIComponent(seed)}&size=${size}`; }
-function hashString(str) { let h = 0; for (let i = 0; i < str.length; i++) { h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; } return h; }
-function avatarForTeam(teamObj) {
-  if (!teamObj) return dicebearUrl("bottts", "unknown");
-  if (teamObj.avatar_url) return teamObj.avatar_url;
-  if (teamObj.avatarUrl) return teamObj.avatarUrl;
-  if (teamObj.avatar_id != null) {
-    const id = Number(teamObj.avatar_id) || 0;
+const dicebear = (style, seed) => `https://api.dicebear.com/11.x/${style}/svg?seed=${encodeURIComponent(seed)}&size=96`;
+const hashString = (s) => { let h = 0; for (let i = 0; i < s.length; i++) { h = ((h << 5) - h) + s.charCodeAt(i); h |= 0; } return h; };
+function avatarForTeam(t) {
+  if (!t) return dicebear("bottts", "unknown");
+  if (t.avatar_url) return t.avatar_url;
+  if (t.avatarUrl) return t.avatarUrl;
+  if (t.avatar_id != null) {
+    const id = Number(t.avatar_id) || 0;
     const style = AVATAR_STYLES[id % AVATAR_STYLES.length];
-    const seed = (teamObj.nama_tim || teamObj.name || "team") + "-" + id;
-    return dicebearUrl(style, seed);
+    return dicebear(style, (t.nama_tim || t.name || "team") + "-" + id);
   }
-  const idStr = String(teamObj.teamId || teamObj.id || teamObj.nama_tim || "team");
-  const style = AVATAR_STYLES[Math.abs(hashString(idStr)) % AVATAR_STYLES.length];
-  return dicebearUrl(style, idStr);
+  const key = String(t.teamId || t.id || t.nama_tim || t.name || "team");
+  return dicebear(AVATAR_STYLES[Math.abs(hashString(key)) % AVATAR_STYLES.length], key);
 }
 
-/* ============ LOGIN ============ */
-const Auth = {
-  init() {
-    const saved = localStorage.getItem("noc_admin_token");
-    if (saved) {
-      State.adminToken = saved;
-      this.showApp();
+/* ============ FLASHSCREEN ============ */
+function initFlashscreen() {
+  const fs = $("#flashscreen");
+  if (!fs) { startMonitor(); return; }
+  // spawn particles
+  const wrap = $("#fs-float-particles");
+  if (wrap) {
+    const colors = ["", "circle", "blue", "red", "green", "yellow", "orange", "white"];
+    for (let i = 0; i < 26; i++) {
+      const p = document.createElement("div");
+      p.className = "fs-float-particle " + colors[Math.floor(Math.random() * colors.length)];
+      p.style.left = (Math.random() * 100) + "%";
+      p.style.top = (Math.random() * 100) + "%";
+      const dur = 4 + Math.random() * 4;
+      p.style.setProperty("--dur", dur + "s");
+      p.style.setProperty("--delay", (Math.random() * 3) + "s");
+      p.style.setProperty("--tx", (Math.random() * 240 - 120) + "px");
+      p.style.setProperty("--ty", -(160 + Math.random() * 300) + "px");
+      p.style.width = p.style.height = (8 + Math.random() * 10) + "px";
+      wrap.appendChild(p);
     }
-    $("#btn-login").addEventListener("click", () => this.login());
-    $("#login-pass").addEventListener("keydown", (e) => { if (e.key === "Enter") this.login(); });
-    $("#btn-logout").addEventListener("click", () => this.logout());
-  },
-  async login() {
-    const u = $("#login-user").value.trim();
-    const p = $("#login-pass").value;
-    const err = $("#login-error");
-    err.style.display = "none";
-    if (!u || !p) { err.textContent = "Username dan password wajib diisi."; err.style.display = "block"; return; }
-    try {
-      const res = await API.adminLogin(u, p);
-      const token = res && (res.token || res.accessToken || res.access_token);
-      if (!token) throw new Error("Token tidak ditemukan");
-      State.adminToken = token;
-      try { localStorage.setItem("noc_admin_token", token); } catch {}
-      toast("Login berhasil.", "success", 2500);
-      this.showApp();
-    } catch (e) {
-      err.textContent = e.status === 401 ? "Username atau password salah." : "Gagal login: " + (e.message || "error");
-      err.style.display = "block";
-    }
-  },
-  logout() {
-    try { localStorage.removeItem("noc_admin_token"); } catch {}
-    State.adminToken = null;
-    location.reload();
-  },
-  showApp() {
-    $("#login-view").classList.add("hidden");
-    $("#app").style.display = "block";
-    AdminPanel.init();
   }
-};
+  fs.classList.add("active");
+  setTimeout(() => {
+    fs.classList.remove("active");
+    setTimeout(() => { fs.style.display = "none"; }, 400);
+    startMonitor();
+  }, 10000);
+}
 
-/* ============ ADMIN PANEL ============ */
-const AdminPanel = {
-  initialized: false,
-  init() {
-    if (this.initialized) return;
-    this.initialized = true;
+/* ============ MONITOR ============ */
+function startMonitor() {
+  const bb = $("#brand-bar-wrap");
+  if (bb) bb.style.display = "block";
+  showView("view-monitor");
+  loadTeams();
+  loadLeaderboards();
+  connectSocket();
+  setInterval(() => { if (navigator.onLine) loadTeams(); }, 8000);
+  setInterval(() => { if (navigator.onLine) loadLeaderboards(); }, 10000);
+}
 
-    $("#btn-reload-page").addEventListener("click", () => location.reload());
-    $("#team-search").addEventListener("input", (e) => {
-      State.filters.search = e.target.value.toLowerCase().trim();
-      this.renderTeams();
-    });
-    $$(".filter-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        $$(".filter-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        State.filters.type = btn.dataset.filter;
-        this.renderTeams();
-      });
-    });
+async function loadTeams() {
+  try {
+    const res = await API.getTeams();
+    let list = Array.isArray(res) ? res : (res && Array.isArray(res.data) ? res.data : []);
+    State.teams = list;
+    renderPeserta();
+  } catch (e) {
+    console.warn("[Teams] load err:", e.message);
+  }
+}
 
-    $("#btn-refresh-teams").addEventListener("click", () => this.loadTeams());
-    $("#btn-refresh-health").addEventListener("click", () => this.loadHealth());
-    $("#btn-refresh-questions").addEventListener("click", () => this.loadQuestions());
-    $("#btn-refresh-violations").addEventListener("click", () => this.loadViolations());
-    $("#btn-clear-violations").addEventListener("click", () => this.clearViolations());
-    $("#btn-save-config").addEventListener("click", () => this.saveConfig());
-    $("#btn-start-quiz").addEventListener("click", () => this.confirmStart());
-    $("#btn-pause-quiz").addEventListener("click", () => this.pauseQuiz());
-    $("#btn-end-quiz").addEventListener("click", () => this.confirmEnd());
-    $("#btn-reset-quiz").addEventListener("click", () => this.confirmReset());
+function renderPeserta() {
+  const grid = $("#peserta-grid");
+  const cnt = $("#peserta-count");
+  if (!grid) return;
+  if (cnt) cnt.textContent = String(State.teams.length);
+  if (!State.teams.length) {
+    grid.innerHTML = `<div class="peserta-empty" style="grid-column:1/-1;">Belum ada peserta terdaftar.</div>`;
+    return;
+  }
+  grid.innerHTML = State.teams.map(t => {
+    const ava = avatarForTeam(t);
+    const name = t.nama_tim || t.name || "Tim";
+    const cls = t.rombel || t.angkatan || "—";
+    return `<div class="team-mini" title="${escapeHtml(name)}">
+      <div class="ava"><img src="${escapeHtml(ava)}" alt="" loading="lazy" /></div>
+      <div class="name">${escapeHtml(name)}</div>
+      <div class="cls">${escapeHtml(cls)}</div>
+    </div>`;
+  }).join("");
+}
 
-    // Upload handlers
-    [7, 8, 9].forEach(ang => {
-      const input = $(`#file-${ang}`);
-      const label = $(`#label-${ang}`);
-      input.addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        State.uploadFiles[ang] = file || null;
-        if (file) {
-          label.classList.add("has-file");
-          label.innerHTML = `<div class="info"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>${escapeHtml(file.name)}</span><small>${(file.size / 1024).toFixed(1)} KB — klik untuk ganti</small></div>`;
-        } else {
-          label.classList.remove("has-file");
-          label.innerHTML = `<div class="info"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>PILIH FILE JSON</span><small>atau drop di sini</small></div>`;
-        }
-      });
-    });
-    $("#btn-upload-all").addEventListener("click", () => this.uploadQuestions());
+function updateOnlineCount() {
+  const el = $("#online-count");
+  const pill = $("#online-pill");
+  if (el) el.textContent = String(State.online.size);
+  if (pill) pill.classList.toggle("off", State.online.size === 0);
+}
 
-    this.loadConfigFromLocal();
-    this.updateQuizButtons();
-    this.connectSocket();
-    this.loadTeams();
-    this.loadHealth();
-    this.loadQuestions();
-    this.loadViolations();
-    setInterval(() => { if (this.initialized) this.loadHealth(); }, 15000);
-    setInterval(() => { if (this.initialized) this.loadTeams(); }, 10000);
-  },
-
-  /* ============ UPLOAD QUESTIONS ============ */
-  async uploadQuestions() {
-    const files = [7, 8, 9].map(a => ({ ang: a, file: State.uploadFiles[a] })).filter(f => f.file);
-    if (!files.length) { toast("Pilih minimal 1 file JSON.", "warn"); return; }
-
-    const groups = [];
-    const errors = [];
-    for (const { ang, file } of files) {
-      try {
-        const text = await file.text();
-        const json = JSON.parse(text);
-        if (Array.isArray(json)) {
-          if (json.length > 0 && json[0] && Array.isArray(json[0].questions)) {
-            json.forEach(g => groups.push({ angkatan: Number(g.angkatan), questions: g.questions }));
-          } else {
-            groups.push({ angkatan: ang, questions: json });
-          }
-        } else if (json && typeof json === "object" && Array.isArray(json.questions)) {
-          groups.push({ angkatan: Number(json.angkatan || ang), questions: json.questions });
-        } else {
-          errors.push(`File angkatan ${ang}: format JSON tidak dikenali`);
-        }
-      } catch (e) {
-        errors.push(`File angkatan ${ang}: ${e.message}`);
-      }
-    }
-
-    if (errors.length) {
-      this.showUploadResult({ ok: false, errors });
-      toast("Ada error saat baca file.", "error");
-      return;
-    }
-
-    if (!groups.length) { toast("Tidak ada soal yang bisa diupload.", "warn"); return; }
-
-    this.showUploadResult({ pending: true, message: `Mengupload ${groups.length} angkatan...` });
-    try {
-      const res = await API.uploadQuestionsBulk(groups);
-      const perAng = res.perAngkatan || {};
-      this.showUploadResult({ ok: true, perAng, inserted: res.inserted, deleted: res.deleted });
-      toast(`Berhasil upload ${res.inserted} soal`, "success", 5000);
-      // Reset form
-      [7, 8, 9].forEach(ang => { State.uploadFiles[ang] = null; $(`#file-${ang}`).value = ""; });
-      [7, 8, 9].forEach(ang => {
-        const label = $(`#label-${ang}`);
-        label.classList.remove("has-file");
-        label.innerHTML = `<div class="info"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>PILIH FILE JSON</span><small>atau drop di sini</small></div>`;
-      });
-      this.loadQuestions();
-    } catch (err) {
-      this.showUploadResult({ ok: false, errors: [err.message || "Upload gagal"] });
-      toast("Upload gagal: " + (err.message || "error"), "error", 6000);
-    }
-  },
-
-  showUploadResult(result) {
-    const box = $("#upload-result");
-    box.style.display = "block";
-    if (result.pending) {
-      box.className = "upload-result warn";
-      box.innerHTML = `<strong>⏳ ${escapeHtml(result.message)}</strong>`;
-      return;
-    }
-    if (result.ok) {
-      const detail = Object.keys(result.perAng).map(ang =>
-        `<li>Angkatan ${ang}: <strong>${result.perAng[ang].inserted}</strong> soal ditambahkan, <strong>${result.perAng[ang].deleted}</strong> soal lama diganti</li>`
-      ).join("");
-      box.className = "upload-result ok";
-      box.innerHTML = `<strong>✅ Upload berhasil!</strong><ul>${detail}</ul>`;
+/* ============ CHAT ============ */
+function openChat() {
+  State.chatOpen = true;
+  showView("view-chat");
+  renderChat();
+  scrollChatBottom();
+}
+function closeChat() {
+  State.chatOpen = false;
+  showView("view-monitor");
+}
+function renderChat() {
+  const wrap = $("#chat-page-messages");
+  if (!wrap) return;
+  if (!State.chat.length) {
+    wrap.innerHTML = `<div class="lb-empty" style="grid-column:1/-1;">Belum ada pesan.</div>`;
+    return;
+  }
+  wrap.innerHTML = State.chat.map(msg => {
+    const sender = msg.teamName || msg.nama_tim || "Tim";
+    const content = msg.content || msg.message || "";
+    const time = msg.time || msg.created_at || msg.createdAt || Date.now();
+    const tl = time ? new Date(time).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "";
+    const ava = avatarForTeam({ teamId: msg.teamId, nama_tim: msg.teamName, avatar_id: msg.avatar_id, avatar_url: msg.avatar_url });
+    let body;
+    const imgSrc = msg.url || (msg.type === "image" ? content : null);
+    if (msg.type === "image" && imgSrc) {
+      body = `<img class="cp-image" src="${escapeHtml(imgSrc)}" alt="foto" loading="lazy" style="max-width:240px;max-height:240px;border:2px solid var(--black);display:block;" />`;
     } else {
-      box.className = "upload-result err";
-      box.innerHTML = `<strong>❌ Upload gagal:</strong><ul>${result.errors.map(e => `<li>${escapeHtml(e)}</li>`).join("")}</ul>`;
+      body = `<div class="cp-bubble">${escapeHtml(content)}</div>`;
     }
-  },
+    return `<div class="cp-msg"><div class="cp-ava"><img src="${escapeHtml(ava)}" alt="" /></div><div class="cp-bubble-wrap"><div class="cp-name">${escapeHtml(sender)}</div>${body}${tl ? `<span class="cp-time">${tl}</span>` : ""}</div></div>`;
+  }).join("");
+}
+function scrollChatBottom() {
+  const w = $("#chat-page-messages");
+  if (w) w.scrollTop = w.scrollHeight;
+}
+function appendChatMessage(msg) {
+  if (!msg || typeof msg !== "object") return;
+  const normalized = {
+    teamId: msg.teamId != null ? msg.teamId : msg.team_id,
+    teamName: msg.teamName || msg.team_name || msg.nama_tim || "Tim",
+    type: msg.type || "text",
+    content: msg.content || msg.message || "",
+    url: msg.url || (msg.type !== "text" ? msg.content : null),
+    time: msg.time || msg.created_at || msg.createdAt || Date.now(),
+    id: msg.id,
+    avatar_id: msg.avatar_id,
+    avatar_url: msg.avatar_url
+  };
+  if (normalized.id && State.chat.some(m => m.id === normalized.id)) return;
+  State.chat.push(normalized);
+  if (State.chatOpen) { renderChat(); scrollChatBottom(); }
+}
 
-  async loadQuestions() {
+/* ============ LEADERBOARD ============ */
+async function loadLeaderboards() {
+  for (const k of [7, 8, 9]) {
     try {
-      const res = await API.getQuestions();
-      let list = [];
-      if (Array.isArray(res)) list = res;
-      else if (res && Array.isArray(res.data)) list = res.data;
-      State.questions = { 7: [], 8: [], 9: [] };
-      list.forEach(q => {
-        const ang = Number(q.angkatan);
-        if (State.questions[ang]) State.questions[ang].push(q);
+      const res = await API.getLeaderboard(k);
+      let list = Array.isArray(res) ? res : (res && Array.isArray(res.data) ? res.data : []);
+      State.leaderboard[k] = list;
+      renderLeaderboard(k);
+    } catch (e) {
+      // silent
+    }
+  }
+}
+function renderLeaderboard(k) {
+  const listEl = $("#lb-list-" + k);
+  const cntEl = $("#lb-count-" + k);
+  if (!listEl) return;
+  const list = State.leaderboard[k] || [];
+  if (cntEl) cntEl.textContent = String(list.length);
+  if (!list.length) {
+    listEl.innerHTML = `<div class="lb-empty">BELUM ADA YANG SUBMIT</div>`;
+    return;
+  }
+  listEl.innerHTML = list.slice(0, 5).map((row, i) => {
+    const rank = i + 1;
+    const name = row.nama_tim || row.name || "Tim";
+    const cls = row.rombel || row.angkatan || "—";
+    const sc = row.score || 0;
+    const tm = row.time_taken || 0;
+    const ava = avatarForTeam(row);
+    const clsRank = "r" + rank;
+    return `<div class="lb-row ${clsRank}">
+      <div class="rank">${rank}</div>
+      <div class="lb-ava"><img src="${escapeHtml(ava)}" alt="" loading="lazy" /></div>
+      <div class="team-name">${escapeHtml(name)}<small>${escapeHtml(cls)}</small></div>
+      <div class="score">${sc}</div>
+      <div class="time">${tm}s</div>
+    </div>`;
+  }).join("");
+}
+
+/* ============ QR ============ */
+function buildQr() {
+  const img = $("#qr-img");
+  if (!img) return;
+  const url = encodeURIComponent(CONFIG.QUIZ_URL_FULL);
+  img.src = `https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=0&data=${url}`;
+  img.onerror = () => {
+    img.src = `https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=0&data=${encodeURIComponent(CONFIG.QUIZ_URL)}`;
+  };
+}
+function openQr() {
+  const card = $("#qr-card");
+  if (!card) return;
+  card.classList.add("show");
+  if (!$("#qr-img").src) buildQr();
+  setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "center" }), 100);
+}
+function closeQr() {
+  const card = $("#qr-card");
+  if (card) card.classList.remove("show");
+}
+
+/* ============ SOCKET ============ */
+function connectSocket() {
+  if (State.socket) return;
+  if (typeof io === "undefined") { toast("Socket.IO gagal dimuat.", "error"); return; }
+  const socket = io(CONFIG.SOCKET_URL, {
+    transports: ["websocket", "polling"],
+    reconnection: true, reconnectionAttempts: Infinity, reconnectionDelay: 1200, timeout: 15000
+  });
+  State.socket = socket;
+  socket.on("connect", () => {
+    console.log("[Socket] connected:", socket.id);
+    socket.emit("join", { role: "monitor" });
+    socket.emit("chat:history", {}, (res) => {
+      if (res && res.ok !== false) loadChatHistory(res);
+    });
+  });
+  socket.on("disconnect", () => console.log("[Socket] disconnected"));
+  socket.on("connect_error", (e) => console.warn("[Socket] error:", e.message));
+  socket.on("chat:history", (payload) => loadChatHistory(payload));
+  socket.on("chat:message", (msg) => appendChatMessage(msg));
+  socket.on("chat:presence", (payload) => {
+    const list = payload && (payload.teams || payload.online);
+    if (Array.isArray(list)) {
+      State.online = new Set();
+      list.forEach(t => {
+        const id = t.teamId != null ? t.teamId : t.id;
+        if (id != null && (t.online === true || t.online === undefined)) State.online.add(String(id));
       });
-      [7, 8, 9].forEach(ang => {
-        const badge = $(`#badge-${ang}`);
-        if (badge) badge.textContent = `${State.questions[ang].length} soal`;
-      });
-      const total = list.length;
-      const $qcb = $("#questions-count-badge"); if ($qcb) $qcb.textContent = String(total);
-      const $sq = $("#stat-questions"); if ($sq) $sq.textContent = String(total);
-    } catch (err) {
-      console.warn("[Questions] load error:", err.message);
+      updateOnlineCount();
     }
-  },
+  });
+  socket.on("teams:update", (payload) => {
+    if (payload && Array.isArray(payload.teams)) { State.teams = payload.teams; renderPeserta(); }
+  });
+  socket.on("leaderboard:update", () => loadLeaderboards());
+  socket.on("quiz:countdown", (payload) => Countdown.start(payload));
+  socket.on("quiz:start", () => { Countdown.stop(); loadLeaderboards(); toast("Quiz dimulai!", "success"); });
+  socket.on("quiz:end", () => { toast("Quiz berakhir.", "info"); loadLeaderboards(); });
+  socket.on("server:reset", () => { toast("Server di-reset admin.", "warn"); loadTeams(); loadLeaderboards(); });
+}
 
-  /* ============ CONFIG ============ */
-  loadConfigFromLocal() {
-    try {
-      const raw = localStorage.getItem("noc_quiz_config");
-      if (!raw) return;
-      const cfg = JSON.parse(raw);
-      if (cfg) {
-        State.quiz.config = { ...State.quiz.config, ...cfg };
-        $("#input-duration").value = cfg.duration || "";
-        $("#input-countdown").value = cfg.countdown || 3;
-        $("#input-total-questions").value = cfg.total_questions || 40;
-        $("#input-points").value = cfg.points || 2.5;
-        $("#input-grade").value = (cfg.grades || [7,8,9]).join(", ");
-        State.quiz.saved = !!cfg.duration;
-        this.updateQuizButtons();
+function loadChatHistory(payload) {
+  if (!payload) return;
+  let list = [];
+  if (Array.isArray(payload)) list = payload;
+  else if (Array.isArray(payload.data)) list = payload.data;
+  else if (Array.isArray(payload.messages)) list = payload.messages;
+  else if (Array.isArray(payload.history)) list = payload.history;
+  State.chat = list;
+  if (State.chatOpen) { renderChat(); scrollChatBottom(); }
+}
+
+/* ============ COUNTDOWN ============ */
+const Countdown = {
+  timer: null, active: false, particleInterval: null,
+  start(payload) {
+    if (this.active) return;
+    this.active = true;
+    let n = (payload && (payload.seconds || payload.countdown)) || 3;
+    if (n > 60) n = 5;
+    const el = $("#countdown-number"); if (!el) return;
+    showView("view-countdown");
+    el.textContent = String(n);
+    this.anim(el);
+    AudioManager.playCountdown();
+    this.spawnParticles();
+    this.timer = setInterval(() => {
+      n--;
+      if (n <= 0) {
+        clearInterval(this.timer); this.timer = null; this.active = false;
+        this.stopParticles();
+        setTimeout(() => {
+          AudioManager.stop();
+          showView("view-monitor");
+        }, 400);
+        return;
       }
-    } catch {}
+      el.textContent = String(n);
+      this.anim(el);
+    }, 1000);
   },
-
-  async saveConfig() {
-    const duration = parseInt($("#input-duration").value, 10);
-    const countdown = parseInt($("#input-countdown").value, 10);
-    const totalQ = parseInt($("#input-total-questions").value, 10);
-    const points = parseFloat($("#input-points").value);
-    const gradeRaw = $("#input-grade").value.trim();
-
-    if (!duration || duration < 1 || duration > 180) { toast("Durasi quiz wajib (1–180 menit).", "error", 5000); $("#input-duration").focus(); return; }
-    if (!countdown || countdown < 1 || countdown > 10) { toast("Countdown wajib (1–10 detik).", "error", 5000); $("#input-countdown").focus(); return; }
-    const grades = gradeRaw.split(/[,;\s]+/).map(x => parseInt(x, 10)).filter(n => [7, 8, 9].includes(n));
-    if (!grades.length) { toast("Kelas wajib diisi (contoh: 7, 8, 9).", "error", 5000); $("#input-grade").focus(); return; }
-
-    State.quiz.config = { duration, countdown, total_questions: totalQ || 40, points: points || 2.5, grades };
-    State.quiz.saved = true;
-    try { localStorage.setItem("noc_quiz_config", JSON.stringify(State.quiz.config)); } catch {}
-
-    try {
-      await API.saveConfig(State.quiz.config);
-      toast("Pengaturan disimpan ke server.", "success");
-    } catch (err) {
-      toast("Pengaturan disimpan di client.", "warn", 5000);
-    }
-    this.updateQuizButtons();
-  },
-
-  updateQuizButtons() {
-    const hasConfig = State.quiz.saved;
-    const status = State.quiz.status;
-    $("#btn-start-quiz").disabled = !hasConfig || status === "running" || status === "paused" || status === "countdown";
-    $("#btn-pause-quiz").disabled = !(status === "running" || status === "paused");
-    $("#btn-end-quiz").disabled = !(status === "running" || status === "paused" || status === "countdown");
-    $("#btn-reset-quiz").disabled = !(status === "idle" || status === "ended");
-    this.updateQuizStatus();
-  },
-
-  updateQuizStatus() {
-    const box = $("#quiz-status-box");
-    const text = $("#quiz-status-text");
-    if (!box || !text) return;
-    const map = {
-      idle: { cls: "", text: "IDLE — Quiz belum dimulai" },
-      ready: { cls: "ready", text: "SIAP — Menunggu dimulai" },
-      countdown: { cls: "running", text: "COUNTDOWN — Segera mulai" },
-      running: { cls: "running", text: "BERJALAN — Quiz sedang berlangsung" },
-      paused: { cls: "paused", text: "PAUSE — Quiz dijeda" },
-      ended: { cls: "ended", text: "SELESAI — Quiz telah berakhir" }
-    };
-    const s = map[State.quiz.status] || map.idle;
-    box.className = "status-box " + s.cls;
-    text.textContent = s.text;
-    $("#stat-status").textContent = State.quiz.status.toUpperCase();
-  },
-
-  confirmStart() {
-    if (!State.quiz.saved) { toast("Simpan pengaturan quiz dulu.", "warn", 5000); $("#input-duration").focus(); return; }
-    const cfg = State.quiz.config;
-    openModal({
-      title: "MULAI KOMPETISI?",
-      text: `Quiz akan dimulai untuk kelas ${cfg.grades.join(", ")}. Durasi ${cfg.duration} menit, countdown ${cfg.countdown} detik. Semua peserta akan diarahkan ke halaman quiz.`,
-      confirmText: "MULAI SEKARANG",
-      confirmClass: "green",
-      onConfirm: () => this.startQuiz()
-    });
-  },
-
-  async startQuiz() {
-    if (!State.socket || !State.socket.connected) { toast("Socket.IO belum terhubung.", "error"); return; }
-    const cfg = State.quiz.config;
-    const countdownSec = cfg.countdown || 3;
-    const durationSec = cfg.duration * 60;
-
-    // Emit via socket untuk real-time ke semua client
-    State.socket.emit("quiz:countdown", {
-      seconds: countdownSec,
-      duration: durationSec,
-      config: cfg,
-      startedBy: "admin",
-      startedAt: Date.now()
-    });
-
-    State.quiz.status = "countdown";
-    this.updateQuizButtons();
-    toast("Countdown dimulai — peserta bersiap!", "success");
-    Beep.play(1000, 0.3);
-
-    setTimeout(() => {
-      if (State.socket && State.socket.connected) {
-        State.socket.emit("quiz:start", {
-          duration: durationSec,
-          config: cfg,
-          startedAt: Date.now()
-        });
-        State.quiz.status = "running";
-        this.updateQuizButtons();
-        toast("Kompetisi dimulai!", "success");
-        Beep.play(1500, 0.4);
+  spawnParticles() {
+    const bg = $("#countdown-bg"); if (!bg) return;
+    bg.innerHTML = "";
+    const colors = ["", "red", "blue", "green", "circle"];
+    this.particleInterval = setInterval(() => {
+      for (let i = 0; i < 4; i++) {
+        const p = document.createElement("div");
+        p.className = "cd-particle " + colors[Math.floor(Math.random() * colors.length)];
+        p.style.left = (Math.random() * 100) + "%";
+        p.style.bottom = "-20px";
+        const dur = 2 + Math.random() * 2;
+        p.style.setProperty("--dur", dur + "s");
+        p.style.setProperty("--tx", (Math.random() * 200 - 100) + "px");
+        p.style.setProperty("--ty", -(100 + Math.random() * 200) + "vh");
+        p.style.width = p.style.height = (8 + Math.random() * 14) + "px";
+        bg.appendChild(p);
+        setTimeout(() => p.remove(), dur * 1000 + 500);
       }
-    }, countdownSec * 1000 + 500);
-
-    try { await API.startQuiz(cfg); } catch (e) { console.warn("[Admin] API startQuiz:", e.message); }
+    }, 120);
   },
-
-  pauseQuiz() {
-    if (!State.socket || !State.socket.connected) { toast("Socket.IO belum terhubung.", "error"); return; }
-    if (State.quiz.status === "running") {
-      State.socket.emit("quiz:paused", { action: "pause", pausedAt: Date.now() });
-      State.quiz.status = "paused";
-      toast("Quiz dijeda.", "warn");
-      API.pauseQuiz("pause").catch(() => {});
-    } else if (State.quiz.status === "paused") {
-      State.socket.emit("quiz:resumed", { action: "resume", resumedAt: Date.now() });
-      State.quiz.status = "running";
-      toast("Quiz dilanjutkan.", "success");
-      API.pauseQuiz("resume").catch(() => {});
-    }
-    this.updateQuizButtons();
+  stopParticles() {
+    if (this.particleInterval) { clearInterval(this.particleInterval); this.particleInterval = null; }
+    const bg = $("#countdown-bg"); if (bg) bg.innerHTML = "";
   },
-
-  confirmEnd() {
-    openModal({
-      title: "AKHIRI KOMPETISI?",
-      text: "Semua peserta akan diarahkan ke halaman hasil dan tidak bisa mengerjakan soal lagi. Yakin?",
-      confirmText: "AKHIRI SEKARANG",
-      confirmClass: "red",
-      onConfirm: () => this.endQuiz()
-    });
+  anim(el) {
+    el.style.animation = "none"; void el.offsetWidth;
+    el.style.animation = "countPop 1s cubic-bezier(.2,.8,.2,1) both";
   },
-
-  async endQuiz() {
-    if (State.socket && State.socket.connected) {
-      State.socket.emit("quiz:end", { endedAt: Date.now() });
-    }
-    State.quiz.status = "ended";
-    this.updateQuizButtons();
-    toast("Kompetisi diakhiri.", "info");
-    try { await API.endQuiz(); } catch {}
-  },
-
-  confirmReset() {
-    openModal({
-      title: "RESET SKOR QUIZ?",
-      text: "Semua jawaban dan skor peserta akan dihapus. Tim tetap terdaftar tapi mulai dari 0. Yakin?",
-      confirmText: "YA, RESET",
-      confirmClass: "red",
-      onConfirm: () => this.resetQuiz()
-    });
-  },
-
-  async resetQuiz() {
-    try {
-      await API.resetQuiz();
-      State.quiz.status = "idle";
-      this.updateQuizButtons();
-      toast("Skor quiz di-reset.", "success");
-      this.loadTeams();
-    } catch (err) {
-      toast("Gagal reset: " + (err.message || "error"), "error", 5000);
-    }
-  },
-
-  /* ============ SOCKET ============ */
-  connectSocket() {
-    if (State.socket) return;
-    if (typeof io === "undefined") { toast("Socket.IO gagal dimuat.", "error", 6000); return; }
-    const socket = io(CONFIG.SOCKET_URL, {
-      transports: ["websocket", "polling"],
-      reconnection: true,
-      reconnectionAttempts: Infinity,
-      reconnectionDelay: 1200,
-      timeout: 15000
-    });
-    State.socket = socket;
-    socket.on("connect", () => {
-      console.log("[Admin] socket connected:", socket.id);
-      $("#header-status").textContent = "LIVE MONITORING";
-      socket.emit("admin:join");
-      this.loadHealth();
-    });
-    socket.on("disconnect", () => { $("#header-status").textContent = "RECONNECTING…"; });
-    socket.on("connect_error", () => { $("#header-status").textContent = "KONEKSI GAGAL"; });
-
-    socket.on("chat:presence", (payload) => {
-      const list = payload && (payload.teams || payload.online || payload.data || payload);
-      if (Array.isArray(list)) {
-        State.onlineTeamIds = new Set(list.map(t => String(t.teamId || t.id || "")));
-        this.renderTeams();
-        this.updateStats();
-      }
-    });
-
-    socket.on("cheat:report", (payload) => this.addViolation(payload));
-
-    socket.on("admin:log", (payload) => {
-      if (payload && payload.message) toast(payload.message, payload.type || "info");
-    });
-  },
-
-  /* ============ TEAMS ============ */
-  async loadTeams() {
-    try {
-      const res = await API.getTeams();
-      let list = [];
-      if (Array.isArray(res)) list = res;
-      else if (res && Array.isArray(res.teams)) list = res.teams;
-      else if (res && Array.isArray(res.data)) list = res.data;
-      State.teams = list;
-      this.renderTeams();
-      this.updateStats();
-    } catch (err) {
-      $("#teams-grid").innerHTML = `<div class="teams-empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg><p>Gagal memuat tim: ${escapeHtml(err.message || "unknown")}</p></div>`;
-    }
-  },
-
-  updateStats() {
-    $("#stat-total-teams").textContent = String(State.teams.length);
-    $("#stat-online-teams").textContent = String(State.onlineTeamIds.size);
-    $("#stat-violations").textContent = String(State.violations.length);
-    $("#teams-count-badge").textContent = String(State.teams.length);
-    $("#violations-count-badge").textContent = String(State.violations.length);
-  },
-
-  renderTeams() {
-    const grid = $("#teams-grid"); if (!grid) return;
-    const search = State.filters.search;
-    const type = State.filters.type;
-
-    let filtered = State.teams.filter(t => {
-      const teamId = String(t.teamId || t.id || "");
-      const online = State.onlineTeamIds.has(teamId);
-      const disq = !!t.disqualified;
-      const finished = !!t.finished;
-
-      if (type === "online" && !online) return false;
-      if (type === "offline" && online) return false;
-      if (type === "finished" && !finished) return false;
-      if (["7", "8", "9"].includes(type)) {
-        const cls = String(t.rombel || t.angkatan || "");
-        const match = cls.match(/\d+/);
-        if (!match || parseInt(match[0], 10) !== parseInt(type, 10)) return false;
-      }
-      if (search) {
-        const haystack = [
-          t.nama_tim || t.name || "",
-          t.rombel || t.angkatan || "",
-          ...(t.members || []).map(m => m.nama || m.name || "")
-        ].join(" ").toLowerCase();
-        if (!haystack.includes(search)) return false;
-      }
-      return true;
-    });
-
-    if (!filtered.length) {
-      grid.innerHTML = `<div class="teams-empty">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <p>${search || type !== "all" ? "Tidak ada tim yang cocok." : "Belum ada tim terdaftar."}</p>
-      </div>`;
-      return;
-    }
-
-    grid.innerHTML = filtered.map(t => {
-      const teamId = String(t.teamId || t.id || "");
-      const online = State.onlineTeamIds.has(teamId);
-      const disq = !!t.disqualified;
-      const avaSrc = avatarForTeam(t);
-      const name = t.nama_tim || t.name || "Tim";
-      const cls = t.rombel || t.angkatan || "—";
-      let badgeCls = online ? "online" : "offline";
-      let badgeText = online ? "ONLINE" : "OFFLINE";
-      if (disq) { badgeCls = "disq"; badgeText = "DISQ"; }
-      return `<div class="admin-team-card ${disq ? "disq" : ""}" data-teamid="${escapeHtml(teamId)}">
-        <div class="status-badge ${badgeCls}"><span class="dot"></span>${badgeText}</div>
-        <div class="ava"><img src="${escapeHtml(avaSrc)}" alt="" loading="lazy" /></div>
-        <div class="info">
-          <div class="name">${escapeHtml(name)}</div>
-          <div class="meta"><span class="cls">${escapeHtml(cls)}</span><span style="font-family:var(--font-mono);color:var(--gray-2);">${t.score || 0} pts</span></div>
-        </div>
-      </div>`;
-    }).join("");
-
-    grid.querySelectorAll(".admin-team-card").forEach(card => {
-      card.addEventListener("click", () => {
-        const tid = card.dataset.teamid;
-        const team = State.teams.find(t => String(t.teamId || t.id) === String(tid));
-        if (team) this.showTeamDetail(team);
-      });
-    });
-  },
-
-  showTeamDetail(team) {
-    const members = (team.members || []).map(m => `• ${m.nama || m.name || "—"} (${m.kelas || m.rombel || "—"})`).join("\n");
-    const info = `Tim: ${team.nama_tim || team.name || "—"}\nKelas: ${team.rombel || team.angkatan || "—"}\nSkor: ${team.score || 0}\nBenar: ${team.correct || 0}\nSalah: ${team.wrong || 0}\nWaktu: ${team.time_taken || 0}s\nStatus: ${team.disqualified ? "DISKUALIFIKASI" : (team.finished ? "SELESAI" : "AKTIF")}\n\nAnggota:\n${members || "—"}`;
-    openModal({
-      title: "Detail Tim",
-      text: info,
-      confirmText: team.disqualified ? "PULIHKAN" : "DISKUALIFIKASI",
-      confirmClass: team.disqualified ? "green" : "red",
-      onConfirm: () => {
-        if (team.disqualified) this.confirmRestore(team);
-        else this.confirmDisqualify(team);
-      }
-    });
-  },
-
-  confirmDisqualify(team) {
-    openModal({
-      title: "DISKUALIFIKASI TIM?",
-      text: `Tim "${team.nama_tim || team.name}" akan dikeluarkan dari kompetisi. Tindakan ini tidak bisa dibatalkan.`,
-      confirmText: "YA, DISKUALIFIKASI",
-      confirmClass: "red",
-      onConfirm: async () => {
-        try {
-          const tid = team.teamId || team.id;
-          await API.disqualify(tid, "admin_action");
-          if (State.socket && State.socket.connected) {
-            State.socket.emit("cheat:forced", { teamId: tid, reason: "admin_disqualify", message: "Tim kamu didiskualifikasi oleh admin." });
-          }
-          toast("Tim didiskualifikasi.", "success");
-          this.loadTeams();
-        } catch (err) { toast("Gagal diskualifikasi: " + (err.message || "error"), "error", 5000); }
-      }
-    });
-  },
-
-  confirmRestore(team) {
-    openModal({
-      title: "PULIHKAN TIM?",
-      text: `Tim "${team.nama_tim || team.name}" akan dikembalikan ke kompetisi.`,
-      confirmText: "YA, PULIHKAN",
-      confirmClass: "green",
-      onConfirm: async () => {
-        try {
-          const tid = team.teamId || team.id;
-          await API.restore(tid);
-          toast("Tim dipulihkan.", "success");
-          this.loadTeams();
-        } catch (err) { toast("Gagal pulihkan: " + (err.message || "error"), "error", 5000); }
-      }
-    });
-  },
-
-  /* ============ VIOLATIONS ============ */
-  async loadViolations() {
-    try {
-      const res = await API.getViolations();
-      let list = [];
-      if (Array.isArray(res)) list = res;
-      else if (res && Array.isArray(res.data)) list = res.data;
-      State.violations = list.map(v => ({
-        teamId: v.team_id || v.teamId,
-        teamName: v.team_name || v.teamName,
-        reason: v.reason || "UNKNOWN",
-        message: v.message || "",
-        time: v.created_at || v.time || Date.now()
-      }));
-      this.renderViolations();
-      this.updateStats();
-    } catch (err) {
-      console.warn("[Violations] load error:", err.message);
-    }
-  },
-
-  async clearViolations() {
-    openModal({
-      title: "BERSIHKAN PELANGGARAN?",
-      text: "Semua catatan pelanggaran akan dihapus.",
-      confirmText: "YA, BERSIHKAN",
-      confirmClass: "red",
-      onConfirm: async () => {
-        try {
-          await API.clearViolations();
-          State.violations = [];
-          this.renderViolations();
-          this.updateStats();
-          toast("Pelanggaran dibersihkan.", "success");
-        } catch (err) { toast("Gagal: " + (err.message || "error"), "error", 5000); }
-      }
-    });
-  },
-
-  addViolation(payload) {
-    if (!payload) return;
-    const teamId = payload.teamId;
-    const team = State.teams.find(t => String(t.teamId || t.id) === String(teamId));
-    const teamName = payload.teamName || (team && (team.nama_tim || team.name)) || "Tim #" + teamId;
-    State.violations.unshift({
-      teamId, teamName,
-      reason: payload.reason || "UNKNOWN",
-      message: payload.message || "",
-      time: payload.time || Date.now()
-    });
-    if (State.violations.length > 100) State.violations = State.violations.slice(0, 100);
-    this.renderViolations();
-    this.updateStats();
-    toast(`PELANGGARAN: ${teamName} — ${payload.reason}`, "error", 8000);
-    Beep.play(200, 0.35);
-    setTimeout(() => Beep.play(200, 0.35), 200);
-  },
-
-  renderViolations() {
-    const list = $("#violations-list"); if (!list) return;
-    if (!State.violations.length) {
-      list.innerHTML = `<div class="violation-empty">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-        <p>Belum ada pelanggaran. Semua peserta bersih.</p>
-      </div>`;
-      return;
-    }
-    const reasonLabels = {
-      TAB_SWITCH: "Berpindah Tab",
-      EXIT_FULLSCREEN: "Keluar Fullscreen",
-      WINDOW_BLUR: "Jendela Kehilangan Fokus",
-      COPY_ATTEMPT: "Mencoba Copy",
-      PASTE_ATTEMPT: "Mencoba Paste",
-      CONTEXT_MENU: "Klik Kanan",
-      KELUAR_HALAMAN: "Keluar Halaman",
-      KELUAR_CHROME: "Keluar Chrome",
-      admin_action: "Tindakan Admin"
-    };
-    list.innerHTML = State.violations.map((v, i) => {
-      const time = new Date(v.time).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      const label = reasonLabels[v.reason] || v.reason;
-      return `<div class="violation-item">
-        <div class="v-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        </div>
-        <div class="v-info">
-          <div class="v-name">${escapeHtml(v.teamName)}</div>
-          <div class="v-reason">${escapeHtml(label)}</div>
-          <div class="v-time">${time}</div>
-        </div>
-        <div class="v-action">
-          <button class="btn red sm" data-violation-idx="${i}">DISKUALIFIKASI</button>
-        </div>
-      </div>`;
-    }).join("");
-
-    list.querySelectorAll("[data-violation-idx]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const idx = parseInt(btn.dataset.violationIdx, 10);
-        const v = State.violations[idx];
-        if (v) this.confirmDisqualifyFromViolation(v);
-      });
-    });
-  },
-
-  confirmDisqualifyFromViolation(v) {
-    openModal({
-      title: "DISKUALIFIKASI TIM?",
-      text: `Tim "${v.teamName}" akan dikeluarkan karena pelanggaran "${v.reason}". Yakin?`,
-      confirmText: "YA, DISKUALIFIKASI",
-      confirmClass: "red",
-      onConfirm: async () => {
-        try {
-          await API.disqualify(v.teamId, v.reason);
-          if (State.socket && State.socket.connected) {
-            State.socket.emit("cheat:forced", { teamId: v.teamId, reason: v.reason, message: "Tim kamu didiskualifikasi." });
-          }
-          toast(`Tim ${v.teamName} didiskualifikasi.`, "success");
-          this.loadTeams();
-        } catch (err) { toast("Gagal: " + (err.message || "error"), "error", 5000); }
-      }
-    });
-  },
-
-  /* ============ HEALTH ============ */
-  async loadHealth() {
-    const t0 = performance.now();
-    try {
-      await API.health();
-      const latency = Math.round(performance.now() - t0);
-      this.updateHealthItem("api", "ok", "Online");
-      this.updateHealthItem("db", "ok", "Terhubung");
-      this.updateHealthItem("socket", State.socket && State.socket.connected ? "ok" : "warn", State.socket && State.socket.connected ? "Terhubung" : "Terputus");
-      this.updateHealthItem("latency", latency < 300 ? "ok" : latency < 800 ? "warn" : "err", latency + " ms");
-      $("#health-updated").textContent = "Updated: " + new Date().toLocaleTimeString("id-ID");
-    } catch (err) {
-      this.updateHealthItem("api", "err", "Offline");
-      this.updateHealthItem("db", "err", "Tidak diketahui");
-      this.updateHealthItem("socket", State.socket && State.socket.connected ? "ok" : "err", State.socket && State.socket.connected ? "Terhubung" : "Terputus");
-      this.updateHealthItem("latency", "err", "—");
-      $("#health-updated").textContent = "Error: " + (err.message || "unknown");
-    }
-  },
-
-  updateHealthItem(key, status, text) {
-    const el = $("#health-" + key);
-    if (el) el.textContent = text;
-    const parent = el && el.closest(".health-item");
-    if (!parent) return;
-    const icon = parent.querySelector(".h-icon");
-    if (icon) icon.className = "h-icon " + status;
+  stop() {
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    this.active = false;
+    this.stopParticles();
+    AudioManager.stop();
   }
 };
 
-/* ============ BOOT ============ */
-document.addEventListener("DOMContentLoaded", () => {
-  Auth.init();
-});
+/* ============ INIT ============ */
+function init() {
+  AudioManager.init();
+  // tabs
+  $$(".lb-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      const k = tab.dataset.k;
+      State.activeKelas = Number(k);
+      $$(".lb-tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      $$(".lb-panel").forEach(p => p.classList.remove("active"));
+      const panel = document.getElementById("lb-panel-" + k);
+      if (panel) panel.classList.add("active");
+    });
+  });
+  // chat
+  $("#btn-open-chat")?.addEventListener("click", openChat);
+  $("#btn-chat-back")?.addEventListener("click", closeChat);
+  // QR
+  $("#btn-open-qr")?.addEventListener("click", openQr);
+  $("#qr-close")?.addEventListener("click", closeQr);
+  $("#qr-copy")?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(CONFIG.QUIZ_URL_FULL);
+      toast("Link disalin.", "success");
+    } catch {
+      toast("Gagal menyalin link.", "error");
+    }
+  });
+  // tombol QR di header (jika nanti dipakai)
+  const headerQr = $("#header-qr");
+  if (headerQr) headerQr.addEventListener("click", openQr);
+  // flashscreen
+  initFlashscreen();
+}
+
+window.addEventListener("error", (e) => console.error("[GlobalError]", e.message));
+window.addEventListener("unhandledrejection", (e) => console.error("[UnhandledRejection]", e.reason));
+
+document.addEventListener("DOMContentLoaded", init);
 </script>
 </body>
 </html>
