@@ -115,7 +115,7 @@ h1,h2,h3,h4{font-weight:800;letter-spacing:-.02em;line-height:1.1;}
 .qr-card{margin-top:18px;padding:22px 18px;display:none;flex-direction:column;align-items:center;gap:14px;text-align:center;}
 .qr-card.show{display:flex;}
 .qr-card .qr-frame{position:relative;padding:16px;background:var(--white);border:var(--border-thick);box-shadow:var(--shadow);}
-.qr-card .qr-frame canvas{display:block;width:min(60vw,420px);height:auto;image-rendering:pixelated;}
+.qr-card .qr-frame img{display:block;width:min(60vw,420px);height:auto;image-rendering:pixelated;}
 .qr-card .qr-frame::before,.qr-card .qr-frame::after{content:"";position:absolute;width:20px;height:20px;background:var(--yellow);border:var(--border);}
 .qr-card .qr-frame::before{top:-10px;left:-10px;}
 .qr-card .qr-frame::after{bottom:-10px;right:-10px;}
@@ -200,7 +200,8 @@ h1,h2,h3,h4{font-weight:800;letter-spacing:-.02em;line-height:1.1;}
 .lb-row .team-name small{display:block;font-family:var(--font-mono);font-size:.56rem;font-weight:600;}
 .lb-row .score{font-family:var(--font-display);font-size:.92rem;background:var(--yellow);padding:3px 9px;border:2px solid var(--black);white-space:nowrap;}
 .lb-row .time{font-family:var(--font-mono);font-size:.62rem;font-weight:600;white-space:nowrap;}
-.lb-row.r1{background:linear-gradient(135deg,#ffd93d 0%,#ffb800 100%);}
+/* top 5 colors */
+.lb-row.r1{background:linear-gradient(135deg,#ffd93d 0%,#ffb800 100%);border-color:var(--black);}
 .lb-row.r1 .rank{background:var(--black);color:var(--yellow);}
 .lb-row.r2{background:linear-gradient(135deg,#e6e6e6 0%,#c6c6c6 100%);}
 .lb-row.r2 .rank{background:#9c9c9c;color:var(--white);}
@@ -290,7 +291,7 @@ h1,h2,h3,h4{font-weight:800;letter-spacing:-.02em;line-height:1.1;}
       <div class="qr-card brutal" id="qr-card">
         <div class="qr-caption">SCAN UNTUK MASUK QUIZ</div>
         <div class="qr-frame">
-          <canvas id="qr-canvas" width="600" height="600"></canvas>
+          <img id="qr-img" src="" alt="QR Code" />
         </div>
         <div class="qr-link" id="qr-link">noc-nelbog.vercel.app/quiz</div>
         <div class="qr-actions">
@@ -315,7 +316,7 @@ h1,h2,h3,h4{font-weight:800;letter-spacing:-.02em;line-height:1.1;}
       <div class="leaderboard-sec brutal">
         <div class="head" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
           <h3 style="font-family:var(--font-display);font-size:1.1rem;">LEADERBOARD</h3>
-          <span style="font-family:var(--font-mono);font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;">TOP 5 · SKOR LALU KECEPATAN</span>
+          <span style="font-family:var(--font-mono);font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;">TOP 5 PER ANGKATAN</span>
         </div>
         <div class="lb-tabs">
           <button class="lb-tab active" data-k="7">KELAS 7</button>
@@ -360,299 +361,13 @@ h1,h2,h3,h4{font-weight:800;letter-spacing:-.02em;line-height:1.1;}
 
 <div id="toast-stack"></div>
 
-<!-- ==================== QR GENERATOR (self-contained) ==================== -->
-<!--
-  Minimal QR Code generator, versi 4 (33x33), Error Correction Level M,
-  byte mode. Cukup untuk URL pendek seperti "https://noc-nelbog.vercel.app/quiz".
-  Ditulis ringkas, tidak menggunakan library eksternal.
-  Referensi: ISO/IEC 18004.
--->
-<script>
-(function (global) {
-  "use strict";
-
-  // ---------- GF(256) & Reed-Solomon ----------
-  const EXP = new Uint8Array(512);
-  const LOG = new Uint8Array(256);
-  (function initGF() {
-    let x = 1;
-    for (let i = 0; i < 255; i++) {
-      EXP[i] = x;
-      LOG[x] = i;
-      x <<= 1;
-      if (x & 0x100) x ^= 0x11d;
-    }
-    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
-  })();
-  const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
-
-  function rsGenPoly(deg) {
-    let poly = [1];
-    for (let i = 0; i < deg; i++) {
-      const next = new Array(poly.length + 1).fill(0);
-      const factor = EXP[i];
-      for (let j = 0; j < poly.length; j++) {
-        next[j] ^= poly[j];
-        next[j + 1] ^= gfMul(poly[j], factor);
-      }
-      poly = next;
-    }
-    return poly;
-  }
-
-  function rsEncode(data, ecCount) {
-    const gen = rsGenPoly(ecCount);
-    const res = new Array(ecCount).fill(0);
-    for (let i = 0; i < data.length; i++) {
-      const factor = data[i] ^ res[0];
-      res.shift();
-      res.push(0);
-      for (let j = 0; j < ecCount; j++) {
-        res[j] ^= gfMul(gen[j + 1], factor);
-      }
-    }
-    return res;
-  }
-
-  // ---------- QR Tables (Version 4, ECC Level M) ----------
-  // Version 4: 33x33, total codewords 100, EC per block 18, blocks 2x32 data.
-  // Data capacity bytes (byte mode) = 60 chars.
-  const V4_M = {
-    size: 33,
-    version: 4,
-    dataCodewords: 64,     // 2 blocks * 32
-    ecCodewords: 36,       // 2 blocks * 18
-    totalCodewords: 100,
-    alignment: [6, 26],
-    formatBits: 0x00        // M = 00 in QR format encoding? actual L=01, M=00
-  };
-
-  function encodeVersion4M(bytes) {
-    const size = V4_M.size;
-    const matrix = Array.from({ length: size }, () => new Array(size).fill(null));
-    const reserved = Array.from({ length: size }, () => new Array(size).fill(false));
-
-    function setFinder(r, c) {
-      for (let i = -1; i <= 7; i++) {
-        for (let j = -1; j <= 7; j++) {
-          const rr = r + i, cc = c + j;
-          if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
-          reserved[rr][cc] = true;
-          if (i === -1 || i === 7 || j === -1 || j === 7) {
-            matrix[rr][cc] = 0;
-          } else if (i === 0 || i === 6 || j === 0 || j === 6) {
-            matrix[rr][cc] = 1;
-          } else if (i >= 2 && i <= 4 && j >= 2 && j <= 4) {
-            matrix[rr][cc] = 1;
-          } else {
-            matrix[rr][cc] = 0;
-          }
-        }
-      }
-    }
-    // finder patterns
-    setFinder(0, 0);
-    setFinder(0, size - 7);
-    setFinder(size - 7, 0);
-
-    // alignment patterns (v4: centers [6,26] → only (26,26) is new)
-    function setAlignment(r, c) {
-      for (let i = -2; i <= 2; i++) {
-        for (let j = -2; j <= 2; j++) {
-          const rr = r + i, cc = c + j;
-          reserved[rr][cc] = true;
-          if (Math.abs(i) === 2 || Math.abs(j) === 2 || (i === 0 && j === 0)) matrix[rr][cc] = 1;
-          else matrix[rr][cc] = 0;
-        }
-      }
-    }
-    // skip overlap with finder
-    [[26, 26]].forEach(([r, c]) => {
-      if (!reserved[r][c]) setAlignment(r, c);
-    });
-
-    // timing patterns
-    for (let i = 8; i < size - 8; i++) {
-      if (!reserved[6][i]) { reserved[6][i] = true; matrix[6][i] = i % 2 === 0 ? 1 : 0; }
-      if (!reserved[i][6]) { reserved[i][6] = true; matrix[i][6] = i % 2 === 0 ? 1 : 0; }
-    }
-
-    // dark module
-    matrix[size - 8][8] = 1; reserved[size - 8][8] = true;
-
-    // format info area (reserve)
-    for (let i = 0; i < 9; i++) { reserved[8][i] = true; reserved[i][8] = true; }
-    for (let i = 0; i < 8; i++) { reserved[8][size - 1 - i] = true; reserved[size - 1 - i][8] = true; }
-
-    // --- build bit stream ---
-    // Mode = byte: 0100, version 4 char count = 8 bits, data, terminator, pad
-    let bits = [];
-    const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
-    pushBits(0b0100, 4);         // byte mode
-    pushBits(bytes.length, 8);   // count
-    for (const b of bytes) pushBits(b, 8);
-
-    // terminator
-    const capacityBits = V4_M.dataCodewords * 8;
-    while (bits.length < capacityBits && bits.length % 8 !== 0) bits.push(0);
-    while (bits.length % 8 !== 0) bits.push(0);
-    // pad codewords
-    const padBytes = [0xEC, 0x11];
-    let padIdx = 0;
-    while (bits.length < capacityBits) {
-      const pad = padBytes[padIdx % 2];
-      for (let i = 7; i >= 0; i--) bits.push((pad >> i) & 1);
-      padIdx++;
-    }
-
-    // convert to codewords
-    const dataCw = [];
-    for (let i = 0; i < bits.length; i += 8) {
-      let v = 0;
-      for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
-      dataCw.push(v);
-    }
-    // split into 2 blocks of 32
-    const blocks = [dataCw.slice(0, 32), dataCw.slice(32, 64)];
-    const ecBlocks = blocks.map(b => rsEncode(b, 18));
-
-    // interleave
-    const interleaved = [];
-    for (let i = 0; i < 32; i++) {
-      interleaved.push(blocks[0][i]);
-      interleaved.push(blocks[1][i]);
-    }
-    for (let i = 0; i < 18; i++) {
-      interleaved.push(ecBlocks[0][i]);
-      interleaved.push(ecBlocks[1][i]);
-    }
-
-    // convert to bit stream for placement
-    const stream = [];
-    for (const cw of interleaved) for (let i = 7; i >= 0; i--) stream.push((cw >> i) & 1);
-
-    // --- place data ---
-    let bitIdx = 0;
-    let up = true;
-    for (let col = size - 1; col >= 1; col -= 2) {
-      if (col === 6) col--;
-      for (let row = 0; row < size; row++) {
-        const r = up ? size - 1 - row : row;
-        for (let c = 0; c < 2; c++) {
-          const cc = col - c;
-          if (reserved[r][cc]) continue;
-          if (bitIdx >= stream.length) {
-            matrix[r][cc] = 0;
-          } else {
-            matrix[r][cc] = stream[bitIdx++];
-          }
-        }
-      }
-      up = !up;
-    }
-
-    // --- mask pattern 0 ---
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        if (reserved[r][c]) continue;
-        if (((r + c) % 2) === 0) matrix[r][c] ^= 1;
-      }
-    }
-
-    // --- format info: ECC M (00), mask 0 ---
-    // 5-bit: 00 000 → BCH(15,5) with poly 0x537, then XOR 0x5412
-    const formatBits = (() => {
-      let data = (0b00 << 3) | 0b000; // ECC M = 00, mask = 000
-      let v = data << 10;
-      for (let i = 14; i >= 10; i--) {
-        if (v & (1 << i)) v ^= 0b10100110111 << (i - 10);
-      }
-      return ((data << 10) | v) ^ 0b101010000010010;
-    })();
-
-    // place format bits
-    // around top-left finder
-    const formatCoords = [
-      [8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],
-      [7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]
-    ];
-    for (let i = 0; i < 15; i++) {
-      const bit = (formatBits >> (14 - i)) & 1;
-      const [r, c] = formatCoords[i];
-      matrix[r][c] = bit;
-    }
-    // second copy (horizontal at bottom-left, vertical at top-right)
-    const formatCoords2 = [
-      [size-1,8],[size-2,8],[size-3,8],[size-4,8],[size-5,8],[size-6,8],[size-7,8],
-      [8,size-8],[8,size-7],[8,size-6],[8,size-5],[8,size-4],[8,size-3],[8,size-2],[8,size-1]
-    ];
-    for (let i = 0; i < 15; i++) {
-      const bit = (formatBits >> (14 - i)) & 1;
-      const [r, c] = formatCoords2[i];
-      if (r >= 0 && r < size && c >= 0 && c < size && !reserved[r][c]) {
-        matrix[r][c] = bit;
-      } else if (i >= 0 && i <= 7) {
-        // positions [size-1..size-7][8] are reserved, still place
-        matrix[size - 1 - i][8] = bit;
-      } else {
-        matrix[8][size - 1 - (i - 8)] = bit;
-      }
-    }
-
-    return matrix;
-  }
-
-  function qrRenderToCanvas(canvas, text, margin = 4) {
-    const bytes = [];
-    // UTF-8 encode
-    for (let i = 0; i < text.length; i++) {
-      let code = text.charCodeAt(i);
-      if (code < 0x80) bytes.push(code);
-      else if (code < 0x800) {
-        bytes.push(0xC0 | (code >> 6));
-        bytes.push(0x80 | (code & 0x3F));
-      } else {
-        bytes.push(0xE0 | (code >> 12));
-        bytes.push(0x80 | ((code >> 6) & 0x3F));
-        bytes.push(0x80 | (code & 0x3F));
-      }
-    }
-    const matrix = encodeVersion4M(bytes);
-    const size = matrix.length;
-    const total = size + margin * 2;
-    const scale = Math.max(1, Math.floor(canvas.width / total));
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#0a0a0a";
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        if (matrix[r][c] === 1) {
-          ctx.fillRect((c + margin) * scale, (r + margin) * scale, scale, scale);
-        }
-      }
-    }
-    // center the drawing if scale doesn't fill
-    const drawn = total * scale;
-    if (drawn < canvas.width) {
-      const offset = Math.floor((canvas.width - drawn) / 2);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, offset);
-      ctx.fillRect(0, canvas.height - offset, canvas.width, offset);
-    }
-  }
-
-  global.QRGen = { renderToCanvas: qrRenderToCanvas };
-})(window);
-</script>
-
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
 <script>
 "use strict";
 
 const CONFIG = {
-  API_BASE: "http://node-punyasenzprivate1.senzhosting.my.id:2006",
-  SOCKET_URL: "http://node-punyasenzprivate1.senzhosting.my.id:2006",
+  API_BASE: "https://unlock-papua-concepts-bid.trycloudflare.com",
+  SOCKET_URL: "https://unlock-papua-concepts-bid.trycloudflare.com",
   QUIZ_URL: "noc-nelbog.vercel.app/quiz",
   QUIZ_URL_FULL: "https://noc-nelbog.vercel.app/quiz",
   COUNTDOWN_SOUND: "https://www.myinstants.com/media/sounds/321go.mp3"
@@ -665,8 +380,7 @@ const State = {
   chat: [],
   chatOpen: false,
   leaderboard: { 7: [], 8: [], 9: [] },
-  activeKelas: 7,
-  qrBuilt: false
+  activeKelas: 7
 };
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -703,7 +417,7 @@ function showView(id) {
   if (v) v.classList.add("active");
   window.scrollTo({ top: 0, behavior: "smooth" });
   const bb = $("#brand-bar-wrap");
-  if (bb) bb.style.display = "block";
+  if (bb) bb.style.display = (id === "view-monitor") ? "block" : "block";
 }
 
 function toast(msg, type = "info", dur = 3600) {
@@ -751,6 +465,7 @@ function avatarForTeam(t) {
 function initFlashscreen() {
   const fs = $("#flashscreen");
   if (!fs) { startMonitor(); return; }
+  // spawn particles
   const wrap = $("#fs-float-particles");
   if (wrap) {
     const colors = ["", "circle", "blue", "red", "green", "yellow", "orange", "white"];
@@ -883,23 +598,17 @@ function appendChatMessage(msg) {
   if (State.chatOpen) { renderChat(); scrollChatBottom(); }
 }
 
-/* ============ LEADERBOARD (sort: skor lalu kecepatan) ============ */
-function sortLeaderboard(list) {
-  return list.slice().sort((a, b) => {
-    const sa = Number(a.score || 0), sb = Number(b.score || 0);
-    if (sb !== sa) return sb - sa; // skor tertinggi dulu
-    const ta = Number(a.time_taken || 0), tb = Number(b.time_taken || 0);
-    return ta - tb;                 // kalau skor sama → waktu tercepat
-  });
-}
+/* ============ LEADERBOARD ============ */
 async function loadLeaderboards() {
   for (const k of [7, 8, 9]) {
     try {
       const res = await API.getLeaderboard(k);
       let list = Array.isArray(res) ? res : (res && Array.isArray(res.data) ? res.data : []);
-      State.leaderboard[k] = sortLeaderboard(list);
+      State.leaderboard[k] = list;
       renderLeaderboard(k);
-    } catch (e) {}
+    } catch (e) {
+      // silent
+    }
   }
 }
 function renderLeaderboard(k) {
@@ -930,24 +639,21 @@ function renderLeaderboard(k) {
   }).join("");
 }
 
-/* ============ QR (generator sendiri) ============ */
-function buildQrOnce() {
-  if (State.qrBuilt) return;
-  State.qrBuilt = true;
-  const canvas = $("#qr-canvas");
-  if (!canvas) return;
-  try {
-    window.QRGen.renderToCanvas(canvas, CONFIG.QUIZ_URL_FULL);
-  } catch (e) {
-    console.error("[QR] render error:", e);
-    toast("Gagal membuat QR.", "error");
-  }
+/* ============ QR ============ */
+function buildQr() {
+  const img = $("#qr-img");
+  if (!img) return;
+  const url = encodeURIComponent(CONFIG.QUIZ_URL_FULL);
+  img.src = `https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=0&data=${url}`;
+  img.onerror = () => {
+    img.src = `https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=0&data=${encodeURIComponent(CONFIG.QUIZ_URL)}`;
+  };
 }
 function openQr() {
   const card = $("#qr-card");
   if (!card) return;
   card.classList.add("show");
-  buildQrOnce();
+  if (!$("#qr-img").src) buildQr();
   setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "center" }), 100);
 }
 function closeQr() {
@@ -1075,6 +781,7 @@ const Countdown = {
 /* ============ INIT ============ */
 function init() {
   AudioManager.init();
+  // tabs
   $$(".lb-tab").forEach(tab => {
     tab.addEventListener("click", () => {
       const k = tab.dataset.k;
@@ -1086,8 +793,10 @@ function init() {
       if (panel) panel.classList.add("active");
     });
   });
+  // chat
   $("#btn-open-chat")?.addEventListener("click", openChat);
   $("#btn-chat-back")?.addEventListener("click", closeChat);
+  // QR
   $("#btn-open-qr")?.addEventListener("click", openQr);
   $("#qr-close")?.addEventListener("click", closeQr);
   $("#qr-copy")?.addEventListener("click", async () => {
@@ -1098,6 +807,10 @@ function init() {
       toast("Gagal menyalin link.", "error");
     }
   });
+  // tombol QR di header (jika nanti dipakai)
+  const headerQr = $("#header-qr");
+  if (headerQr) headerQr.addEventListener("click", openQr);
+  // flashscreen
   initFlashscreen();
 }
 
